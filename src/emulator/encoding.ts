@@ -24,7 +24,7 @@ export function checkBit(raw: number, position: number): boolean {
 }
 
 export function opcode(rawInstruction: number): number {
-  return bits(rawInstruction, 0, 6);
+  return bits(rawInstruction, 6, 0);
 }
 
 export function rd(rawInstruction: number): number {
@@ -47,6 +47,10 @@ export function func7(rawInstruction: number): number {
   return bits(rawInstruction, 31, 25);
 }
 
+export function imm12(rawInstruction: number): number {
+  return bits(rawInstruction, 31, 20);
+}
+
 // RISC-V Instruction Encodings
 export const Encoding = {
   R(instruction: number, rawInstruction: number): DecodedInstruction {
@@ -64,7 +68,7 @@ export const Encoding = {
       rd: rd(rawInstruction),
       rs1: rs1(rawInstruction),
       rs2: null,
-      imm: bits(rawInstruction, 31, 20),
+      imm: imm12(rawInstruction),
     };
   },
   S(instruction: number, rawInstruction: number): DecodedInstruction {
