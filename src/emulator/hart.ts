@@ -1,6 +1,7 @@
 import type { DecodedInstruction } from "./encoding";
 import type { Extension } from "./extensions/extension";
 import RV64i from "./extensions/rv64i";
+import Zicsr from "./extensions/Zicsr";
 import type Memory from "./memory";
 import Register from "./register";
 
@@ -15,7 +16,7 @@ export default class Hart {
   register: Register;
   csr: BigUint64Array;
   programCounter: number;
-  extensions: Extension[] = [new RV64i()];
+  extensions: Extension[] = [new RV64i(), new Zicsr()];
   mode: number;
   nextProgramCounter: number;
 

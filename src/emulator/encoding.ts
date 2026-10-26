@@ -8,9 +8,24 @@ export type DecodedInstruction = {
   imm: number | null;
   extension?: Extension;
 };
+// OP Codes for RISC-V instructions
+export const OPCode = {
+  LUI: 0b01_101_11,
+  AUIPC: 0b00_101_11,
+  JAL: 0b11_011_11,
+  JALR: 0b11_001_11,
+  BRANCH: 0b11_000_11,
+  LOAD: 0b00_000_11,
+  STORE: 0b01_000_11,
+  OP_IMM: 0b00_100_11,
+  OP: 0b01_100_11,
+  OP_IMM_32: 0b00_110_11,
+  OP_32: 0b01_110_11,
+  MISC_MEM: 0b00_011_11,
+  SYSTEM: 0b11_100_11,
+};
 
 // Helper functions
-
 export function bits(raw: number, high: number, low: number): number {
   return (raw << (31 - high)) >>> (31 - high + low);
 }
@@ -48,7 +63,11 @@ export function func7(rawInstruction: number): number {
 }
 
 export function imm12(rawInstruction: number): number {
-  return bits(rawInstruction, 31, 20);
+  return signedBits(rawInstruction, 31, 20);
+}
+
+export function instructionMisaligned(address: number): boolean {
+  return !!(address & 0x3);
 }
 
 // RISC-V Instruction Encodings
@@ -71,9 +90,19 @@ export const Encoding = {
       imm: imm12(rawInstruction),
     };
   },
+  IU(instruction: number, rawInstruction: number): DecodedInstruction {
+    const imm12U = bits(rawInstruction, 31, 20);
+    return {
+      instruction,
+      rd: rd(rawInstruction),
+      rs1: rs1(rawInstruction),
+      rs2: null,
+      imm: imm12U,
+    };
+  },
   S(instruction: number, rawInstruction: number): DecodedInstruction {
     const imm4_0 = bits(rawInstruction, 11, 7);
-    const imm11_5 = bits(rawInstruction, 31, 25);
+    const imm11_5 = signedBits(rawInstruction, 31, 25);
     return {
       instruction,
       rd: null,
@@ -86,7 +115,7 @@ export const Encoding = {
     const imm11 = bits(rawInstruction, 7, 7);
     const imm4_1 = bits(rawInstruction, 11, 8);
     const imm10_5 = bits(rawInstruction, 30, 25);
-    const imm12 = bits(rawInstruction, 31, 31);
+    const imm12 = signedBits(rawInstruction, 31, 31);
     return {
       instruction,
       rd: null,

@@ -44,6 +44,17 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       imm: -10,
     },
   ],
+  IU: [
+    {
+      name: "csrrwi 1, 0xFF, 5 (no sign extension)",
+      rawInstruction: 0b0000011111111_00101_101_00001_1110011,
+      instruction: 0,
+      rd: 1,
+      rs1: 5,
+      rs2: null,
+      imm: 255, // not -127
+    },
+  ],
   S: [
     {
       name: "sb 2, 12(1)",
@@ -53,6 +64,15 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       rs1: 1,
       rs2: 2,
       imm: 12,
+    },
+    {
+      name: "sb 2, -12(1) (sign extends negatives)",
+      rawInstruction: 0b1111111_00010_00001_000_10100_0100011,
+      instruction: RV64i.SB,
+      rd: null,
+      rs1: 1,
+      rs2: 2,
+      imm: -12,
     },
   ],
   B: [
