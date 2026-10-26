@@ -2,33 +2,34 @@ import type { DecodedInstruction } from "./encoding";
 import type { Extension } from "./extensions/extension";
 import RV64i from "./extensions/rv64i";
 import type Memory from "./memory";
+import Register from "./register";
+
+export const Mode = {
+  User: 0,
+  Supervisor: 1,
+  Machine: 3,
+};
 
 export default class Hart {
   memory: Memory;
-  registers: ArrayBuffer;
+  register: Register;
+  csr: BigUint64Array;
   programCounter: number;
   extensions: Extension[] = [new RV64i()];
+  mode: number;
+  nextProgramCounter: number;
 
   constructor(memory: Memory, entry: number = 0) {
     this.memory = memory;
-    this.registers = new ArrayBuffer(8 * 32);
+    this.register = new Register(32);
+    this.csr = new BigUint64Array(4096);
     this.programCounter = entry;
-  }
-
-  setRegister(index: number, value: bigint) {
-    if (index === 0) return; // x0 is always zero
-    const view = new DataView(this.registers);
-    view.setBigUint64(index * 8, value, true);
-  }
-
-  getRegister(index: number): bigint {
-    const view = new DataView(this.registers);
-    return view.getBigUint64(index * 8, true);
+    this.nextProgramCounter = entry;
+    this.mode = Mode.Machine;
   }
 
   fetchInstruction() {
     const instruction = this.memory.load32(this.programCounter);
-    this.programCounter += 4;
     return instruction;
   }
 
@@ -36,6 +37,7 @@ export default class Hart {
     for (const extension of this.extensions) {
       const decoded = extension.decode(instruction);
       if (decoded) {
+        decoded.extension = extension;
         return decoded;
       }
     }
@@ -43,19 +45,41 @@ export default class Hart {
   }
 
   executeInstruction(decodedInstruction: DecodedInstruction) {
-    console.log(decodedInstruction);
+    decodedInstruction.extension!.execute(decodedInstruction, this);
   }
 
   step() {
     const instruction = this.fetchInstruction();
+    this.nextProgramCounter = this.programCounter + 4;
+
     const decodedInstruction = this.decodeInstruction(instruction);
-    if (decodedInstruction) {
-      this.executeInstruction(decodedInstruction);
-    } else {
+    if (!decodedInstruction) {
       throw new Error(
-        `Unknown instruction: 0x${instruction.toString(16)} at PC: 0x${(this.programCounter - 4).toString(16)}`
+        `Unknown instruction: 0x${instruction.toString(16)} at PC: 0x${this.programCounter.toString(16)}`
       );
     }
+
+    this.executeInstruction(decodedInstruction);
+
+    this.programCounter = this.nextProgramCounter;
+  }
+
+  stepDebug() {
+    const instruction = this.fetchInstruction();
+    const decodedInstruction = this.decodeInstruction(instruction);
+
+    const programCounterHex = `0x${this.programCounter.toString(16).padStart(8, "0")}`;
+    const instructionHex = `0x${instruction.toString(16).padStart(8, "0")}`;
+    const instructionName = decodedInstruction
+      ? Object.entries(decodedInstruction.extension!.instruction).find(
+          ([, v]) => v === decodedInstruction.instruction
+        )?.[0]
+      : "UNKNOWN";
+    const extensionName = decodedInstruction?.extension?.name ?? "";
+
+    console.log(`${programCounterHex}: ${instructionHex} ${instructionName} ${extensionName}`);
+
+    this.step();
   }
 
   runCycles(maxCycles: bigint) {
