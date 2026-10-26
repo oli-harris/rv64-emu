@@ -1,4 +1,5 @@
-import { OPCode as OP, opcode, Encoding, type DecodedInstruction, func3 } from "../../encoding";
+import type { DecodedInstruction } from "../../decoded";
+import { OPCode as OP, opcode, Encoding, func3 } from "../../encoding";
 import { Zicsr } from "./instructions";
 
 export function decode(rawInstruction: number): DecodedInstruction | null {

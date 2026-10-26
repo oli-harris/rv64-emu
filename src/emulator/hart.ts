@@ -1,4 +1,4 @@
-import type { DecodedInstruction } from "./encoding";
+import type { DecodedInstruction } from "./decoded";
 import type { Extension } from "./extensions/extension";
 import RV64i from "./extensions/rv64i";
 import Zicsr from "./extensions/Zicsr";

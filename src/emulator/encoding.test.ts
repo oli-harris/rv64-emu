@@ -6,10 +6,10 @@ type NamedTestInstruction = {
   name: string;
   rawInstruction: number;
   instruction: number;
-  rd: number | null;
-  rs1: number | null;
-  rs2: number | null;
-  imm: number | null;
+  rd: number | undefined;
+  rs1: number | undefined;
+  rs2: number | undefined;
+  imm: number | undefined;
 };
 
 const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
@@ -21,7 +21,7 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       rd: 3,
       rs1: 1,
       rs2: 2,
-      imm: null,
+      imm: undefined,
     },
   ],
   I: [
@@ -31,7 +31,7 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       instruction: RV64i.ADDI,
       rd: 2,
       rs1: 1,
-      rs2: null,
+      rs2: undefined,
       imm: 10,
     },
     {
@@ -40,7 +40,7 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       instruction: RV64i.ADDI,
       rd: 2,
       rs1: 1,
-      rs2: null,
+      rs2: undefined,
       imm: -10,
     },
   ],
@@ -51,7 +51,7 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       instruction: 0,
       rd: 1,
       rs1: 5,
-      rs2: null,
+      rs2: undefined,
       imm: 255, // not -127
     },
   ],
@@ -60,7 +60,7 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       name: "sb 2, 12(1)",
       rawInstruction: 0b0000000_00010_00001_000_01100_0100011,
       instruction: RV64i.SB,
-      rd: null,
+      rd: undefined,
       rs1: 1,
       rs2: 2,
       imm: 12,
@@ -69,7 +69,7 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       name: "sb 2, -12(1) (sign extends negatives)",
       rawInstruction: 0b1111111_00010_00001_000_10100_0100011,
       instruction: RV64i.SB,
-      rd: null,
+      rd: undefined,
       rs1: 1,
       rs2: 2,
       imm: -12,
@@ -80,7 +80,7 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       name: "beq 1, 2, 50",
       rawInstruction: 0b0_000001_00010_00001_000_1001_0_1100011,
       instruction: RV64i.BEQ,
-      rd: null,
+      rd: undefined,
       rs1: 1,
       rs2: 2,
       imm: 50,
@@ -89,7 +89,7 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       name: "beq 1, 2, -50 (sign extends negatives)",
       rawInstruction: 0b1_111110_00010_00001_000_0111_1_1100011,
       instruction: RV64i.BEQ,
-      rd: null,
+      rd: undefined,
       rs1: 1,
       rs2: 2,
       imm: -50,
@@ -101,8 +101,8 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       rawInstruction: 0b00010010001101000101_00101_0110111,
       instruction: RV64i.LUI,
       rd: 5,
-      rs1: null,
-      rs2: null,
+      rs1: undefined,
+      rs2: undefined,
       imm: 0x12345000,
     },
     {
@@ -110,8 +110,8 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       rawInstruction: 0b11111111111111111111_00101_0010111,
       instruction: RV64i.AUIPC,
       rd: 5,
-      rs1: null,
-      rs2: null,
+      rs1: undefined,
+      rs2: undefined,
       imm: -4096,
     },
   ],
@@ -121,8 +121,8 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       rawInstruction: 0b0_0001001000_0_00111101_00001_1101111,
       instruction: RV64i.JAL,
       rd: 1,
-      rs1: null,
-      rs2: null,
+      rs1: undefined,
+      rs2: undefined,
       imm: 250000,
     },
     {
@@ -130,8 +130,8 @@ const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
       rawInstruction: 0b1_1110111000_1_11000010_00001_1101111,
       instruction: RV64i.JAL,
       rd: 1,
-      rs1: null,
-      rs2: null,
+      rs1: undefined,
+      rs2: undefined,
       imm: -250000,
     },
   ],
@@ -173,14 +173,12 @@ describe("Helper functions", () => {
 
 describe.each(Object.entries(testCases))("%s-type", (type, cases) => {
   it.each(cases)("$name", (testInstruction) => {
-    const decodedInstruction = Encoding[type as keyof typeof Encoding](
+    const decoded = Encoding[type as keyof typeof Encoding](
       testInstruction.instruction,
       testInstruction.rawInstruction
     );
 
-    expect(decodedInstruction.rd).toBe(testInstruction.rd);
-    expect(decodedInstruction.rs1).toBe(testInstruction.rs1);
-    expect(decodedInstruction.rs2).toBe(testInstruction.rs2);
-    expect(decodedInstruction.imm).toBe(testInstruction.imm);
+    const { instruction, rd, rs1, rs2, imm } = testInstruction;
+    expect(decoded).toEqual({ instruction, rd, rs1, rs2, imm });
   });
 });

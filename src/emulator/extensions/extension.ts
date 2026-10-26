@@ -1,4 +1,4 @@
-import type { DecodedInstruction } from "../encoding";
+import type { DecodedInstruction } from "../decoded";
 import type Hart from "../hart";
 
 export interface Extension {

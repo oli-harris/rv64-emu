@@ -1,13 +1,5 @@
-import type { Extension } from "./extensions/extension";
+import type { DecodedInstruction } from "./decoded";
 
-export type DecodedInstruction = {
-  instruction: number;
-  rd: number | null;
-  rs1: number | null;
-  rs2: number | null;
-  imm: number | null;
-  extension?: Extension;
-};
 // OP Codes for RISC-V instructions
 export const OPCode = {
   LUI: 0b01_101_11,
@@ -72,68 +64,61 @@ export function instructionMisaligned(address: number): boolean {
 
 // RISC-V Instruction Encodings
 export const Encoding = {
-  R(instruction: number, rawInstruction: number): DecodedInstruction {
+  R(instruction: number, rawInstruction: number) {
     return {
       instruction,
       rd: rd(rawInstruction),
       rs1: rs1(rawInstruction),
       rs2: rs2(rawInstruction),
-      imm: null,
     };
   },
-  I(instruction: number, rawInstruction: number): DecodedInstruction {
+  I(instruction: number, rawInstruction: number) {
     return {
       instruction,
       rd: rd(rawInstruction),
       rs1: rs1(rawInstruction),
-      rs2: null,
       imm: imm12(rawInstruction),
     };
   },
-  IU(instruction: number, rawInstruction: number): DecodedInstruction {
+  IU(instruction: number, rawInstruction: number) {
     const imm12U = bits(rawInstruction, 31, 20);
     return {
       instruction,
       rd: rd(rawInstruction),
       rs1: rs1(rawInstruction),
-      rs2: null,
       imm: imm12U,
     };
   },
-  S(instruction: number, rawInstruction: number): DecodedInstruction {
+  S(instruction: number, rawInstruction: number) {
     const imm4_0 = bits(rawInstruction, 11, 7);
     const imm11_5 = signedBits(rawInstruction, 31, 25);
     return {
       instruction,
-      rd: null,
       rs1: rs1(rawInstruction),
       rs2: rs2(rawInstruction),
       imm: (imm11_5 << 5) | imm4_0,
     };
   },
-  B(instruction: number, rawInstruction: number): DecodedInstruction {
+  B(instruction: number, rawInstruction: number) {
     const imm11 = bits(rawInstruction, 7, 7);
     const imm4_1 = bits(rawInstruction, 11, 8);
     const imm10_5 = bits(rawInstruction, 30, 25);
     const imm12 = signedBits(rawInstruction, 31, 31);
     return {
       instruction,
-      rd: null,
       rs1: rs1(rawInstruction),
       rs2: rs2(rawInstruction),
       imm: (imm12 << 12) | (imm11 << 11) | (imm10_5 << 5) | (imm4_1 << 1),
     };
   },
-  U(instruction: number, rawInstruction: number): DecodedInstruction {
+  U(instruction: number, rawInstruction: number) {
     return {
       instruction,
       rd: rd(rawInstruction),
-      rs1: null,
-      rs2: null,
       imm: bits(rawInstruction, 31, 12) << 12,
     };
   },
-  J(instruction: number, rawInstruction: number): DecodedInstruction {
+  J(instruction: number, rawInstruction: number) {
     const imm20 = signedBits(rawInstruction, 31, 31);
     const imm10_1 = bits(rawInstruction, 30, 21);
     const imm11 = bits(rawInstruction, 20, 20);
@@ -141,9 +126,7 @@ export const Encoding = {
     return {
       instruction,
       rd: rd(rawInstruction),
-      rs1: null,
-      rs2: null,
       imm: (imm20 << 20) | (imm19_12 << 12) | (imm11 << 11) | (imm10_1 << 1),
     };
   },
-};
+} satisfies Record<string, (instruction: number, rawInstruction: number) => DecodedInstruction>;

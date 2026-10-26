@@ -1,4 +1,5 @@
-import type { DecodedInstruction } from "../../encoding";
+import { type DecodedInstruction } from "../../decoded";
+import * as Decoded from "../../decoded";
 import type Hart from "../../hart";
 import { Zicsr } from "./instructions";
 
@@ -6,23 +7,19 @@ import { Zicsr } from "./instructions";
 export function execute(decodedInstruction: DecodedInstruction, hart: Hart): void {
   switch (decodedInstruction.instruction) {
     case Zicsr.CSRRW: {
-      const rs1 = decodedInstruction.rs1!;
-      const rd = decodedInstruction.rd!;
-      const imm = decodedInstruction.imm!;
+      const { rd, rs1, imm } = decodedInstruction as Decoded.IU;
 
       if (rd === 0) {
         hart.csr[imm] = hart.register.get(rs1);
       } else {
         const oldValue = hart.csr[imm];
         hart.csr[imm] = hart.register.get(rs1);
-        hart.register.set(decodedInstruction.rd!, oldValue);
+        hart.register.set(rd, oldValue);
       }
       break;
     }
     case Zicsr.CSRRS: {
-      const rs1 = decodedInstruction.rs1!;
-      const rd = decodedInstruction.rd!;
-      const imm = decodedInstruction.imm!;
+      const { rd, rs1, imm } = decodedInstruction as Decoded.IU;
 
       hart.register.set(rd, hart.csr[imm]);
       if (rs1 !== 0) {
@@ -31,9 +28,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case Zicsr.CSRRC: {
-      const rs1 = decodedInstruction.rs1!;
-      const rd = decodedInstruction.rd!;
-      const imm = decodedInstruction.imm!;
+      const { rd, rs1, imm } = decodedInstruction as Decoded.IU;
 
       hart.register.set(rd, hart.csr[imm]);
       if (rs1 !== 0) {
@@ -42,9 +37,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case Zicsr.CSRRWI: {
-      const rd = decodedInstruction.rd!;
-      const csr = decodedInstruction.imm!;
-      const uimm = decodedInstruction.rs1!;
+      const { rd, rs1: uimm, imm: csr } = decodedInstruction as Decoded.IU;
 
       if (rd !== 0) {
         hart.register.set(rd, hart.csr[csr]);
@@ -53,9 +46,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case Zicsr.CSRRSI: {
-      const rd = decodedInstruction.rd!;
-      const csr = decodedInstruction.imm!;
-      const uimm = decodedInstruction.rs1!;
+      const { rd, rs1: uimm, imm: csr } = decodedInstruction as Decoded.IU;
 
       hart.register.set(rd, hart.csr[csr]);
       if (uimm !== 0) {
@@ -64,9 +55,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case Zicsr.CSRRCI: {
-      const rd = decodedInstruction.rd!;
-      const csr = decodedInstruction.imm!;
-      const uimm = decodedInstruction.rs1!;
+      const { rd, rs1: uimm, imm: csr } = decodedInstruction as Decoded.IU;
 
       hart.register.set(rd, hart.csr[csr]);
       if (uimm !== 0) {
