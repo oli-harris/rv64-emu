@@ -18,8 +18,30 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
   switch (decodedInstruction.instruction) {
     // case RV64i.LUI:
     // case RV64i.AUIPC:
-    // case RV64i.JAL:
-    // case RV64i.JALR:
+    case RV64i.JAL: {
+      const { rd, imm: offset } = decodedInstruction as Decoded.J;
+
+      const targetAddress = hart.programCounter + offset;
+      if (instructionMisaligned(targetAddress)) trap_instruction_address_misaligned();
+
+      const returnAddress = hart.programCounter + 4;
+
+      hart.nextProgramCounter = targetAddress;
+      hart.register.set(rd, BigInt(returnAddress));
+      break;
+    }
+    case RV64i.JALR: {
+      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(offset)) & ~1n);
+      if (instructionMisaligned(targetAddress)) trap_instruction_address_misaligned();
+
+      const returnAddress = hart.programCounter + 4;
+
+      hart.nextProgramCounter = targetAddress;
+      hart.register.set(rd, BigInt(returnAddress));
+      break;
+    }
     case RV64i.BEQ: {
       const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
       const val1 = hart.register.get(rs1);
