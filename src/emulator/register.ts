@@ -14,4 +14,8 @@ export default class Register {
   get(index: number): bigint {
     return this.registers[index];
   }
+
+  getSigned(index: number): bigint {
+    return BigInt.asIntN(64, this.registers[index]);
+  }
 }

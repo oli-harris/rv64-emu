@@ -1,7 +1,18 @@
 import type { DecodedInstruction } from "../../decoded";
 import type * as Decoded from "../../decoded";
+import { instructionMisaligned } from "../../encoding";
 import type Hart from "../../hart";
+import { trap_instruction_address_misaligned } from "../../trap";
 import { RV64i } from "./instructions";
+
+function branchCondition(hart: Hart, offset: number, condition: boolean): void {
+  if (condition) {
+    const targetAddress = hart.programCounter + offset;
+    if (instructionMisaligned(targetAddress)) trap_instruction_address_misaligned();
+
+    hart.nextProgramCounter = targetAddress;
+  }
+}
 
 export function execute(decodedInstruction: DecodedInstruction, hart: Hart): void {
   switch (decodedInstruction.instruction) {
@@ -9,12 +20,54 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.AUIPC:
     // case RV64i.JAL:
     // case RV64i.JALR:
-    // case RV64i.BEQ:
-    // case RV64i.BNE:
-    // case RV64i.BLT:
-    // case RV64i.BGE:
-    // case RV64i.BLTU:
-    // case RV64i.BGEU:
+    case RV64i.BEQ: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2);
+
+      branchCondition(hart, imm, val1 === val2);
+      break;
+    }
+    case RV64i.BNE: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2);
+
+      branchCondition(hart, imm, val1 !== val2);
+      break;
+    }
+    case RV64i.BLT: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const val1 = hart.register.getSigned(rs1);
+      const val2 = hart.register.getSigned(rs2);
+
+      branchCondition(hart, imm, val1 < val2);
+      break;
+    }
+    case RV64i.BGE: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const val1 = hart.register.getSigned(rs1);
+      const val2 = hart.register.getSigned(rs2);
+
+      branchCondition(hart, imm, val1 >= val2);
+      break;
+    }
+    case RV64i.BLTU: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2);
+
+      branchCondition(hart, imm, val1 < val2);
+      break;
+    }
+    case RV64i.BGEU: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2);
+
+      branchCondition(hart, imm, val1 >= val2);
+      break;
+    }
     // case RV64i.LB:
     // case RV64i.LH:
     // case RV64i.LW:
