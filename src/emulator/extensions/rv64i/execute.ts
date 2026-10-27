@@ -123,9 +123,6 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.XORI:
     // case RV64i.ORI:
     // case RV64i.ANDI:
-    // case RV64i.SLLI:
-    // case RV64i.SRLI:
-    // case RV64i.SRAI:
     case RV64i.ADD: {
       const { rs1, rs2, rd } = decodedInstruction as Decoded.R;
 
@@ -149,6 +146,39 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.PAUSE:
     // case RV64i.ECALL:
     // case RV64i.EBREAK:
+
+    // case RV64i.LWU:
+    // case RV64i.LD:
+    // case RV64i.SD:
+    // case RV64i.SLLI:
+    // case RV64i.SRLI:
+    // case RV64i.SRAI:
+    case RV64i.ADDIW: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+
+      const val1 = hart.register.getLower32(rs1);
+      const val2 = BigInt(imm);
+      const result = BigInt.asIntN(32, val1 + val2);
+
+      hart.register.set(rd, result);
+      break;
+    }
+    // case RV64i.SLLIW:
+    // case RV64i.SRLIW:
+    // case RV64i.SRAIW:
+    case RV64i.ADDW: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+
+      const val1 = hart.register.getLower32(rs1);
+      const val2 = hart.register.getLower32(rs2);
+      const result = BigInt.asIntN(32, val1 + val2);
+      hart.register.set(rd, result);
+      break;
+    }
+    // case RV64i.SUBW:
+    // case RV64i.SLLW:
+    // case RV64i.SRLW:
+    // case RV64i.SRAW:
     default:
       throw new Error(`Unimplemented instruction`);
   }

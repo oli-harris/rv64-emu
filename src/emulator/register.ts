@@ -1,4 +1,5 @@
 export default class Register {
+  // No bounds checking, as instructions can only hold 5 bits (0-31) for register indices.
   private registers: BigUint64Array;
 
   constructor(size: number) {
@@ -17,5 +18,13 @@ export default class Register {
 
   getSigned(index: number): bigint {
     return BigInt.asIntN(64, this.registers[index]);
+  }
+
+  getLower32(index: number): bigint {
+    return BigInt.asUintN(32, this.registers[index]);
+  }
+
+  getLower32Signed(index: number): bigint {
+    return BigInt.asIntN(32, this.registers[index]);
   }
 }
