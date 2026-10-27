@@ -16,8 +16,19 @@ function branchCondition(hart: Hart, offset: number, condition: boolean): void {
 
 export function execute(decodedInstruction: DecodedInstruction, hart: Hart): void {
   switch (decodedInstruction.instruction) {
-    // case RV64i.LUI:
-    // case RV64i.AUIPC:
+    case RV64i.LUI: {
+      const { rd, imm } = decodedInstruction as Decoded.U;
+
+      hart.register.set(rd, BigInt(imm));
+      break;
+    }
+    case RV64i.AUIPC: {
+      const { rd, imm } = decodedInstruction as Decoded.U;
+
+      const result = BigInt(hart.programCounter) + BigInt(imm);
+      hart.register.set(rd, result);
+      break;
+    }
     case RV64i.JAL: {
       const { rd, imm: offset } = decodedInstruction as Decoded.J;
 
