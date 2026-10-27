@@ -1,30 +1,19 @@
-import { checkBit, Encoding, func3, imm12, opcode, type DecodedInstruction } from "../../encoding";
+import type { DecodedInstruction } from "../../decoded";
+import { checkBit, Encoding, OPCode as OP, func3, func7, imm12, opcode } from "../../encoding";
 import { RV64i } from "./instructions";
-
-// Opcodes
-const OP_LUI = 0b01_101_11;
-const OP_AUIPC = 0b00_101_11;
-const OP_JAL = 0b11_011_11;
-const OP_JALR = 0b11_001_11;
-const OP_BRANCH = 0b11_000_11;
-const OP_LOAD = 0b00_000_11;
-const OP_STORE = 0b01_000_11;
-const OP_OP_IMM = 0b00_100_11;
-const OP_OP = 0b01_100_11;
-const OP_MISC_MEM = 0b00_011_11;
-const OP_SYSTEM = 0b11_100_11;
 
 export function decode(rawInstruction: number): DecodedInstruction | null {
   switch (opcode(rawInstruction)) {
-    case OP_LUI:
+    case OP.LUI:
       return Encoding.U(RV64i.LUI, rawInstruction);
-    case OP_AUIPC:
+    case OP.AUIPC:
       return Encoding.U(RV64i.AUIPC, rawInstruction);
-    case OP_JAL:
+    case OP.JAL:
       return Encoding.J(RV64i.JAL, rawInstruction);
-    case OP_JALR:
-      return Encoding.I(RV64i.JALR, rawInstruction);
-    case OP_BRANCH:
+    case OP.JALR:
+      if (func3(rawInstruction) === 0b000) return Encoding.I(RV64i.JALR, rawInstruction);
+      break;
+    case OP.BRANCH:
       switch (func3(rawInstruction)) {
         case 0b000:
           return Encoding.B(RV64i.BEQ, rawInstruction);
@@ -40,7 +29,7 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.B(RV64i.BGEU, rawInstruction);
       }
       break;
-    case OP_LOAD:
+    case OP.LOAD:
       switch (func3(rawInstruction)) {
         case 0b000:
           return Encoding.I(RV64i.LB, rawInstruction);
@@ -52,9 +41,13 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.I(RV64i.LBU, rawInstruction);
         case 0b101:
           return Encoding.I(RV64i.LHU, rawInstruction);
+        case 0b110:
+          return Encoding.I(RV64i.LWU, rawInstruction);
+        case 0b011:
+          return Encoding.I(RV64i.LD, rawInstruction);
       }
       break;
-    case OP_STORE:
+    case OP.STORE:
       switch (func3(rawInstruction)) {
         case 0b000:
           return Encoding.S(RV64i.SB, rawInstruction);
@@ -62,9 +55,11 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.S(RV64i.SH, rawInstruction);
         case 0b010:
           return Encoding.S(RV64i.SW, rawInstruction);
+        case 0b011:
+          return Encoding.S(RV64i.SD, rawInstruction);
       }
       break;
-    case OP_OP_IMM:
+    case OP.OP_IMM:
       switch (func3(rawInstruction)) {
         case 0b000:
           return Encoding.I(RV64i.ADDI, rawInstruction);
@@ -85,11 +80,16 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.I(RV64i.ANDI, rawInstruction);
       }
       break;
-    case OP_OP:
+    case OP.OP:
       switch (func3(rawInstruction)) {
         case 0b000:
-          if (checkBit(rawInstruction, 30)) return Encoding.R(RV64i.SUB, rawInstruction);
-          return Encoding.R(RV64i.ADD, rawInstruction);
+          switch (func7(rawInstruction)) {
+            case 0b0000000:
+              return Encoding.R(RV64i.ADD, rawInstruction);
+            case 0b0100000:
+              return Encoding.R(RV64i.SUB, rawInstruction);
+          }
+          break;
         case 0b001:
           return Encoding.R(RV64i.SLL, rawInstruction);
         case 0b010:
@@ -107,7 +107,30 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.R(RV64i.AND, rawInstruction);
       }
       break;
-    case OP_MISC_MEM:
+    case OP.OP_IMM_32:
+      switch (func3(rawInstruction)) {
+        case 0b000:
+          return Encoding.I(RV64i.ADDIW, rawInstruction);
+        case 0b001:
+          return Encoding.I(RV64i.SLLIW, rawInstruction);
+        case 0b101:
+          if (checkBit(rawInstruction, 30)) return Encoding.I(RV64i.SRAIW, rawInstruction);
+          return Encoding.I(RV64i.SRLIW, rawInstruction);
+      }
+      break;
+    case OP.OP_32:
+      switch (func3(rawInstruction)) {
+        case 0b000:
+          if (checkBit(rawInstruction, 30)) return Encoding.R(RV64i.SUBW, rawInstruction);
+          return Encoding.R(RV64i.ADDW, rawInstruction);
+        case 0b001:
+          return Encoding.R(RV64i.SLLW, rawInstruction);
+        case 0b101:
+          if (checkBit(rawInstruction, 30)) return Encoding.R(RV64i.SRAW, rawInstruction);
+          return Encoding.R(RV64i.SRLW, rawInstruction);
+      }
+      break;
+    case OP.MISC_MEM:
       if (func3(rawInstruction) === 0b000) {
         switch (imm12(rawInstruction)) {
           case 0x833:
@@ -119,7 +142,7 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
         }
       }
       break;
-    case OP_SYSTEM:
+    case OP.SYSTEM:
       if (func3(rawInstruction) === 0b000) {
         switch (imm12(rawInstruction)) {
           case 0:
