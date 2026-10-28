@@ -2,7 +2,7 @@ import type { DecodedInstruction } from "../../decoded";
 import type * as Decoded from "../../decoded";
 import { instructionMisaligned } from "../../encoding";
 import type Hart from "../../hart";
-import { trap_instruction_address_misaligned } from "../../trap";
+import { trap_instruction_address_misaligned, trap_unimplemented_instruction } from "../../trap";
 import { RV64i } from "./instructions";
 
 function branchCondition(hart: Hart, offset: number, condition: boolean): void {
@@ -150,7 +150,16 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.LWU:
     // case RV64i.LD:
     // case RV64i.SD:
-    // case RV64i.SLLI:
+    case RV64i.SLLI: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+
+      const shamt = BigInt(imm) & 0x3fn; // 6 bits for RV64
+      const val = hart.register.get(rs1);
+      const result = val << shamt;
+
+      hart.register.set(rd, result);
+      break;
+    }
     // case RV64i.SRLI:
     // case RV64i.SRAI:
     case RV64i.ADDIW: {
@@ -180,6 +189,6 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.SRLW:
     // case RV64i.SRAW:
     default:
-      throw new Error(`Unimplemented instruction`);
+      trap_unimplemented_instruction();
   }
 }
