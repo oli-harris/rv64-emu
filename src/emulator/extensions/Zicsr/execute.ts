@@ -1,6 +1,7 @@
 import { type DecodedInstruction } from "../../decoded";
 import * as Decoded from "../../decoded";
 import type Hart from "../../hart";
+import { trap_unimplemented_instruction } from "../../trap";
 import { Zicsr } from "./instructions";
 
 // Current implementation runs at M-Mode, so no privilege checks are performed.
@@ -64,6 +65,6 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     default:
-      throw new Error(`Unimplemented instruction`);
+      trap_unimplemented_instruction();
   }
 }
