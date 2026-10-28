@@ -106,9 +106,36 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.LW:
     // case RV64i.LBU:
     // case RV64i.LHU:
-    // case RV64i.SB:
-    // case RV64i.SH:
-    // case RV64i.SW:
+    case RV64i.SB: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.S;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(imm)));
+      const value = BigInt.asUintN(8, hart.register.get(rs2));
+
+      hart.memory.store8(targetAddress, Number(value));
+      break;
+    }
+    case RV64i.SH: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.S;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(imm)));
+      const value = BigInt.asUintN(16, hart.register.get(rs2));
+
+      hart.memory.store16(targetAddress, Number(value));
+      break;
+    }
+    case RV64i.SW: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.S;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(imm)));
+      const value = hart.register.getLower32(rs2);
+
+      hart.memory.store32(targetAddress, Number(value));
+      break;
+    }
     case RV64i.ADDI: {
       const { rd, rs1, imm } = decodedInstruction as Decoded.I;
 
@@ -165,7 +192,16 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
 
     // case RV64i.LWU:
     // case RV64i.LD:
-    // case RV64i.SD:
+    case RV64i.SD: {
+      const { rs1, rs2, imm } = decodedInstruction as Decoded.S;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(imm)));
+      const value = hart.register.get(rs2);
+
+      hart.memory.store64(targetAddress, value);
+      break;
+    }
     case RV64i.SLLI: {
       const { rd, rs1, imm } = decodedInstruction as Decoded.I;
 
