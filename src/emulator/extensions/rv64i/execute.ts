@@ -110,7 +110,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.SH:
     // case RV64i.SW:
     case RV64i.ADDI: {
-      const { rs1, rd, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
 
       const val1 = hart.register.get(rs1);
       const val2 = BigInt(imm);
@@ -121,7 +121,15 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.SLTI:
     // case RV64i.SLTIU:
     // case RV64i.XORI:
-    // case RV64i.ORI:
+    case RV64i.ORI: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+
+      const val1 = hart.register.get(rs1);
+      const val2 = BigInt(imm);
+      const result = val1 | val2;
+      hart.register.set(rd, result);
+      break;
+    }
     // case RV64i.ANDI:
     case RV64i.ADD: {
       const { rs1, rs2, rd } = decodedInstruction as Decoded.R;
@@ -139,7 +147,15 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.XOR:
     // case RV64i.SRL:
     // case RV64i.SRA:
-    // case RV64i.OR:
+    case RV64i.OR: {
+      const { rs1, rs2, rd } = decodedInstruction as Decoded.R;
+
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2);
+      const result = val1 | val2;
+      hart.register.set(rd, result);
+      break;
+    }
     // case RV64i.AND:
     // case RV64i.FENCE:
     // case RV64i.FENCE_ISO:
