@@ -6,3 +6,5 @@ export const Zicsr = {
   CSRRSI: 4,
   CSRRCI: 5,
 } as const;
+
+export type Zicsr = (typeof Zicsr)[keyof typeof Zicsr];

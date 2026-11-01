@@ -56,3 +56,5 @@ export const RV64i = {
   SRLW: 52,
   SRAW: 53,
 } as const;
+
+export type RV64i = (typeof RV64i)[keyof typeof RV64i];

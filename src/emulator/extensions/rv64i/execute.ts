@@ -2,13 +2,14 @@ import type { DecodedInstruction } from "../../decoded";
 import type * as Decoded from "../../decoded";
 import { instructionMisaligned } from "../../encoding";
 import type Hart from "../../hart";
-import { trap_instruction_address_misaligned, trap_unimplemented_instruction } from "../../trap";
+import { Cause, Trap } from "../../trap";
+import { unhandledInstruction } from "../extension";
 import { RV64i } from "./instructions";
 
 function branchCondition(hart: Hart, offset: number, condition: boolean): void {
   if (condition) {
     const targetAddress = hart.programCounter + offset;
-    if (instructionMisaligned(targetAddress)) trap_instruction_address_misaligned();
+    if (instructionMisaligned(targetAddress)) throw new Trap(Cause.InstructionMisaligned, BigInt(targetAddress));
 
     hart.nextProgramCounter = targetAddress;
   }
@@ -33,7 +34,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       const { rd, imm: offset } = decodedInstruction as Decoded.J;
 
       const targetAddress = hart.programCounter + offset;
-      if (instructionMisaligned(targetAddress)) trap_instruction_address_misaligned();
+      if (instructionMisaligned(targetAddress)) throw new Trap(Cause.InstructionMisaligned, BigInt(targetAddress));
 
       const returnAddress = hart.programCounter + 4;
 
@@ -45,7 +46,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
       const baseAddress = hart.register.get(rs1);
       const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(offset)) & ~1n);
-      if (instructionMisaligned(targetAddress)) trap_instruction_address_misaligned();
+      if (instructionMisaligned(targetAddress)) throw new Trap(Cause.InstructionMisaligned, BigInt(targetAddress));
 
       const returnAddress = hart.programCounter + 4;
 
@@ -184,10 +185,26 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     // case RV64i.AND:
-    // case RV64i.FENCE:
-    // case RV64i.FENCE_ISO:
+    case RV64i.FENCE:
+      // no-op
+      break;
+    case RV64i.FENCE_ISO:
+      // no-op
+      break;
     // case RV64i.PAUSE:
-    // case RV64i.ECALL:
+    case RV64i.ECALL: {
+      switch (hart.mode) {
+        case 0:
+          throw new Trap(Cause.EcallU);
+        case 1:
+          throw new Trap(Cause.EcallS);
+        case 3:
+          throw new Trap(Cause.EcallM);
+        default:
+          throw new Trap(Cause.EcallM);
+      }
+      break;
+    }
     // case RV64i.EBREAK:
 
     // case RV64i.LWU:
@@ -241,6 +258,6 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.SRLW:
     // case RV64i.SRAW:
     default:
-      trap_unimplemented_instruction();
+      unhandledInstruction(decodedInstruction);
   }
 }

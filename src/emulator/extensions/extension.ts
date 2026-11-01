@@ -7,3 +7,9 @@ export interface Extension {
   decode(instruction: number): DecodedInstruction | null;
   execute(decodedInstruction: DecodedInstruction, hart: Hart): void;
 }
+
+export function unhandledInstruction(decodedInstruction: DecodedInstruction): void {
+  throw new Error(
+    `Unhandled instruction: ${decodedInstruction.instruction} in ${decodedInstruction.extension?.name} extension`
+  );
+}

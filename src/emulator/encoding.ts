@@ -15,7 +15,8 @@ export const OPCode = {
   OP_32: 0b01_110_11,
   MISC_MEM: 0b00_011_11,
   SYSTEM: 0b11_100_11,
-};
+} as const;
+export type OPCode = (typeof OPCode)[keyof typeof OPCode];
 
 // Helper functions
 export function bits(raw: number, high: number, low: number): number {
