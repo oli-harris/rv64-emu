@@ -191,44 +191,132 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     }
     case RV64i.ADDI: {
       const { rd, rs1, imm } = decodedInstruction as Decoded.I;
-
       const val1 = hart.register.get(rs1);
       const val2 = BigInt(imm);
+
       const result = val1 + val2;
       hart.register.set(rd, result);
       break;
     }
-    // case RV64i.SLTI:
-    // case RV64i.SLTIU:
-    // case RV64i.XORI:
+    case RV64i.SLTI: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const val1 = hart.register.getSigned(rs1);
+      const val2 = BigInt(imm);
+
+      const result = val1 < val2 ? 1n : 0n;
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.SLTIU: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const val1 = hart.register.get(rs1);
+      const val2 = BigInt.asUintN(64, BigInt(imm));
+
+      const result = val1 < val2 ? 1n : 0n;
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.XORI: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const val1 = hart.register.get(rs1);
+      const val2 = BigInt(imm);
+
+      const result = val1 ^ val2;
+      hart.register.set(rd, result);
+      break;
+    }
     case RV64i.ORI: {
       const { rd, rs1, imm } = decodedInstruction as Decoded.I;
-
       const val1 = hart.register.get(rs1);
       const val2 = BigInt(imm);
+
       const result = val1 | val2;
       hart.register.set(rd, result);
       break;
     }
-    // case RV64i.ANDI:
-    case RV64i.ADD: {
-      const { rs1, rs2, rd } = decodedInstruction as Decoded.R;
+    case RV64i.ANDI: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const val1 = hart.register.get(rs1);
+      const val2 = BigInt(imm);
 
+      const result = val1 & val2;
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.ADD: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
+
       const result = val1 + val2;
       hart.register.set(rd, result);
       break;
     }
-    // case RV64i.SUB:
-    // case RV64i.SLL:
-    // case RV64i.SLT:
-    // case RV64i.SLTU:
-    // case RV64i.XOR:
-    // case RV64i.SRL:
-    // case RV64i.SRA:
+    case RV64i.SUB: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2);
+
+      const result = val1 - val2;
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.SLL: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2) & SHAMT_MASK;
+
+      const result = val1 << val2;
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.SLT: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.getSigned(rs1);
+      const val2 = hart.register.getSigned(rs2);
+
+      const result = val1 < val2 ? 1n : 0n;
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.SLTU: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2);
+
+      const result = val1 < val2 ? 1n : 0n;
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.XOR: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2);
+
+      const result = val1 ^ val2;
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.SRL: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2) & SHAMT_MASK;
+
+      const result = val1 >> val2;
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.SRA: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.getSigned(rs1);
+      const val2 = hart.register.get(rs2) & SHAMT_MASK;
+
+      const result = BigInt.asIntN(64, val1 >> val2);
+      hart.register.set(rd, result);
+      break;
+    }
     case RV64i.OR: {
-      const { rs1, rs2, rd } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
 
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
@@ -236,7 +324,15 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       hart.register.set(rd, result);
       break;
     }
-    // case RV64i.AND:
+    case RV64i.AND: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.get(rs1);
+      const val2 = hart.register.get(rs2);
+
+      const result = val1 & val2;
+      hart.register.set(rd, result);
+      break;
+    }
     case RV64i.FENCE:
       // no-op
       break;
@@ -324,9 +420,9 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
 
       const val1 = hart.register.getLower32(rs1);
       const val2 = BigInt(imm);
-      const result = BigInt.asIntN(32, val1 + val2);
+      const result = val1 + val2;
 
-      hart.register.set(rd, result);
+      hart.register.setLower32Signed(rd, result);
       break;
     }
     case RV64i.SLLIW: {
@@ -334,9 +430,9 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
 
       const shamt = BigInt(imm) & SHAMTW_MASK;
       const val = hart.register.getLower32(rs1);
-      const result = BigInt.asIntN(32, val << shamt);
+      const result = val << shamt;
 
-      hart.register.set(rd, result);
+      hart.register.setLower32Signed(rd, result);
       break;
     }
     case RV64i.SRLIW: {
@@ -344,9 +440,9 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
 
       const shamt = BigInt(imm) & SHAMTW_MASK;
       const val = hart.register.getLower32(rs1);
-      const result = BigInt.asIntN(32, val >> shamt);
+      const result = val >> shamt;
 
-      hart.register.set(rd, result);
+      hart.register.setLower32Signed(rd, result);
       break;
     }
     case RV64i.SRAIW: {
@@ -354,24 +450,56 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
 
       const shamt = BigInt(imm) & SHAMTW_MASK;
       const val = hart.register.getLower32Signed(rs1);
-      const result = BigInt.asIntN(32, val >> shamt);
+      const result = val >> shamt;
 
-      hart.register.set(rd, result);
+      hart.register.setLower32Signed(rd, result);
       break;
     }
     case RV64i.ADDW: {
       const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
-
       const val1 = hart.register.getLower32(rs1);
       const val2 = hart.register.getLower32(rs2);
-      const result = BigInt.asIntN(32, val1 + val2);
-      hart.register.set(rd, result);
+
+      const result = val1 + val2;
+      hart.register.setLower32Signed(rd, result);
       break;
     }
-    // case RV64i.SUBW:
-    // case RV64i.SLLW:
-    // case RV64i.SRLW:
-    // case RV64i.SRAW:
+    case RV64i.SUBW: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.getLower32(rs1);
+      const val2 = hart.register.getLower32(rs2);
+
+      const result = val1 - val2;
+      hart.register.setLower32Signed(rd, result);
+      break;
+    }
+    case RV64i.SLLW: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.getLower32(rs1);
+      const val2 = hart.register.getLower32(rs2) & SHAMTW_MASK;
+
+      const result = val1 << val2;
+      hart.register.setLower32Signed(rd, result);
+      break;
+    }
+    case RV64i.SRLW: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.getLower32(rs1);
+      const val2 = hart.register.getLower32(rs2) & SHAMTW_MASK;
+
+      const result = val1 >> val2;
+      hart.register.setLower32Signed(rd, result);
+      break;
+    }
+    case RV64i.SRAW: {
+      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const val1 = hart.register.getLower32Signed(rs1);
+      const val2 = hart.register.getLower32(rs2) & SHAMTW_MASK;
+
+      const result = val1 >> val2;
+      hart.register.setLower32Signed(rd, result);
+      break;
+    }
     default:
       unhandledInstruction(decodedInstruction);
   }

@@ -12,6 +12,18 @@ export default class Register {
     this.registers[index] = BigInt.asUintN(64, value);
   }
 
+  setLower32(index: number, value: bigint) {
+    if (index === 0) return; // x0 is always zero
+
+    this.registers[index] = BigInt.asUintN(32, value);
+  }
+
+  setLower32Signed(index: number, value: bigint) {
+    if (index === 0) return; // x0 is always zero
+
+    this.registers[index] = BigInt.asIntN(32, value);
+  }
+
   get(index: number): bigint {
     return this.registers[index];
   }
