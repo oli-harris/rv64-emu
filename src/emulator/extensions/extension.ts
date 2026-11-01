@@ -8,8 +8,19 @@ export interface Extension {
   execute(decodedInstruction: DecodedInstruction, hart: Hart): void;
 }
 
+export function nameOfInstruction(decodedInstruction: DecodedInstruction): string {
+  const { extension, instruction } = decodedInstruction;
+
+  const name = Object.entries(extension?.instruction ?? {}).find(([, num]) => num === instruction)?.[0];
+  return name ?? "UNKNOWN";
+}
+
+export function nameOfExtension(decodedInstruction: DecodedInstruction): string {
+  return decodedInstruction.extension?.name ?? "UNKNOWN";
+}
+
 export function unhandledInstruction(decodedInstruction: DecodedInstruction): void {
   throw new Error(
-    `Unhandled instruction: ${decodedInstruction.instruction} in ${decodedInstruction.extension?.name} extension`
+    `Unhandled instruction: ${nameOfInstruction(decodedInstruction)} (${nameOfExtension(decodedInstruction)})`
   );
 }

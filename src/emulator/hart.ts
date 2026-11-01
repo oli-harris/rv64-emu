@@ -1,11 +1,11 @@
 import type { DecodedInstruction } from "./decoded";
-import type { Extension } from "./extensions/extension";
+import { nameOfExtension, nameOfInstruction, type Extension } from "./extensions/extension";
 import RV64i from "./extensions/rv64i";
 import Zicsr from "./extensions/Zicsr";
 import Privileged from "./extensions/Privileged";
 import type Memory from "./memory";
 import Register from "./register";
-import { Trap } from "./trap";
+import { Cause, Trap } from "./trap";
 import { CSR, Mode, MSTATUS_MIE, MSTATUS_MPIE, MSTATUS_MPIE_MASK, MSTATUS_MPP, MSTATUS_MPP_MASK } from "./constants";
 
 export default class Hart {
@@ -39,7 +39,7 @@ export default class Hart {
         return decoded;
       }
     }
-    throw new Error(`Unknown instruction: 0x${instruction.toString(16)} at PC: 0x${this.programCounter.toString(16)}`);
+    throw new Trap(Cause.IllegalInstruction, BigInt(instruction));
   }
 
   executeInstruction(decodedInstruction: DecodedInstruction) {
@@ -78,11 +78,8 @@ export default class Hart {
       const decodedInstruction = this.decodeInstruction(instruction);
 
       const instructionHex = `0x${instruction.toString(16).padStart(8, "0")}`;
-      const instructionName =
-        Object.entries(decodedInstruction.extension!.instruction).find(
-          ([, v]) => v === decodedInstruction.instruction
-        )?.[0] ?? "UNKNOWN";
-      const extensionName = decodedInstruction.extension?.name ?? "UNKNOWN_EXTENSION";
+      const instructionName = nameOfInstruction(decodedInstruction);
+      const extensionName = nameOfExtension(decodedInstruction);
 
       text = `${instructionHex}\t${instructionName}\t(${extensionName})`;
     } catch (error) {
