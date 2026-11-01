@@ -10,12 +10,16 @@ const SHAMT_MASK = 0x3fn; // 6 bits for RV64
 const SHAMTW_MASK = 0x1fn; // 5 bits for RV32
 
 function branchCondition(hart: Hart, offset: number, condition: boolean): void {
-  if (condition) {
-    const targetAddress = hart.programCounter + offset;
-    if (instructionMisaligned(targetAddress)) throw new Trap(Cause.InstructionMisaligned, BigInt(targetAddress));
+  if (!condition) return;
 
-    hart.nextProgramCounter = targetAddress;
-  }
+  const targetAddress = hart.programCounter + offset;
+  if (instructionMisaligned(targetAddress)) throw new Trap(Cause.InstructionMisaligned, BigInt(targetAddress));
+
+  hart.nextProgramCounter = targetAddress;
+}
+
+function addressSum(address: bigint, offset: number): number {
+  return Number(BigInt.asUintN(64, address + BigInt(offset)));
 }
 
 export function execute(decodedInstruction: DecodedInstruction, hart: Hart): void {
@@ -48,7 +52,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     case RV64i.JALR: {
       const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
       const baseAddress = hart.register.get(rs1);
-      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(offset)) & ~1n);
+      const targetAddress = addressSum(baseAddress, offset) & ~1;
       if (instructionMisaligned(targetAddress)) throw new Trap(Cause.InstructionMisaligned, BigInt(targetAddress));
 
       const returnAddress = hart.programCounter + 4;
@@ -105,36 +109,81 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       branchCondition(hart, imm, val1 >= val2);
       break;
     }
-    // case RV64i.LB:
-    // case RV64i.LH:
-    // case RV64i.LW:
-    // case RV64i.LBU:
-    // case RV64i.LHU:
-    case RV64i.SB: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.S;
+    case RV64i.LB: {
+      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
 
       const baseAddress = hart.register.get(rs1);
-      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(imm)));
+      const targetAddress = addressSum(baseAddress, offset);
+      const value = hart.memory.load8(targetAddress);
+
+      hart.register.set(rd, BigInt(value));
+      break;
+    }
+    case RV64i.LH: {
+      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = addressSum(baseAddress, offset);
+      const value = hart.memory.load16(targetAddress);
+
+      hart.register.set(rd, BigInt(value));
+      break;
+    }
+    case RV64i.LW: {
+      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = addressSum(baseAddress, offset);
+      const value = hart.memory.load32(targetAddress);
+
+      hart.register.set(rd, BigInt(value));
+      break;
+    }
+    case RV64i.LBU: {
+      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = addressSum(baseAddress, offset);
+      const value = hart.memory.loadU8(targetAddress);
+
+      hart.register.set(rd, BigInt(value));
+      break;
+    }
+    case RV64i.LHU: {
+      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = addressSum(baseAddress, offset);
+      const value = hart.memory.loadU16(targetAddress);
+
+      hart.register.set(rd, BigInt(value));
+      break;
+    }
+    case RV64i.SB: {
+      const { rs1, rs2, imm: offset } = decodedInstruction as Decoded.S;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = addressSum(baseAddress, offset);
       const value = BigInt.asUintN(8, hart.register.get(rs2));
 
       hart.memory.store8(targetAddress, Number(value));
       break;
     }
     case RV64i.SH: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.S;
+      const { rs1, rs2, imm: offset } = decodedInstruction as Decoded.S;
 
       const baseAddress = hart.register.get(rs1);
-      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(imm)));
+      const targetAddress = addressSum(baseAddress, offset);
       const value = BigInt.asUintN(16, hart.register.get(rs2));
 
       hart.memory.store16(targetAddress, Number(value));
       break;
     }
     case RV64i.SW: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.S;
+      const { rs1, rs2, imm: offset } = decodedInstruction as Decoded.S;
 
       const baseAddress = hart.register.get(rs1);
-      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(imm)));
+      const targetAddress = addressSum(baseAddress, offset);
       const value = hart.register.getLower32(rs2);
 
       hart.memory.store32(targetAddress, Number(value));
@@ -210,13 +259,31 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     }
     // case RV64i.EBREAK:
 
-    // case RV64i.LWU:
-    // case RV64i.LD:
-    case RV64i.SD: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.S;
+    case RV64i.LWU: {
+      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
 
       const baseAddress = hart.register.get(rs1);
-      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(imm)));
+      const targetAddress = addressSum(baseAddress, offset);
+      const value = hart.memory.loadU32(targetAddress);
+
+      hart.register.set(rd, value);
+      break;
+    }
+    case RV64i.LD: {
+      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = addressSum(baseAddress, offset);
+      const value = hart.memory.load64(targetAddress);
+
+      hart.register.set(rd, value);
+      break;
+    }
+    case RV64i.SD: {
+      const { rs1, rs2, imm: offset } = decodedInstruction as Decoded.S;
+
+      const baseAddress = hart.register.get(rs1);
+      const targetAddress = addressSum(baseAddress, offset);
       const value = hart.register.get(rs2);
 
       hart.memory.store64(targetAddress, value);

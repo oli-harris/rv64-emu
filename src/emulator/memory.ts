@@ -25,28 +25,28 @@ export default class Memory {
   }
 
   // Read operations
-  load8(address: number): number {
+  load8(address: number): bigint {
     if (!this.withinBounds(address, 1)) {
       throw new Trap(Cause.LoadAccessFault, BigInt(address));
     }
 
-    return this.view.getInt8(address - this.offset);
+    return BigInt(this.view.getInt8(address - this.offset));
   }
 
-  load16(address: number): number {
+  load16(address: number): bigint {
     if (!this.withinBounds(address, 2)) {
       throw new Trap(Cause.LoadAccessFault, BigInt(address));
     }
 
-    return this.view.getInt16(address - this.offset, true);
+    return BigInt(this.view.getInt16(address - this.offset, true));
   }
 
-  load32(address: number): number {
+  load32(address: number): bigint {
     if (!this.withinBounds(address, 4)) {
       throw new Trap(Cause.LoadAccessFault, BigInt(address));
     }
 
-    return this.view.getInt32(address - this.offset, true);
+    return BigInt(this.view.getInt32(address - this.offset, true));
   }
 
   load64(address: number): bigint {
@@ -57,28 +57,28 @@ export default class Memory {
     return this.view.getBigInt64(address - this.offset, true);
   }
 
-  loadU8(address: number): number {
+  loadU8(address: number): bigint {
     if (!this.withinBounds(address, 1)) {
       throw new Trap(Cause.LoadAccessFault, BigInt(address));
     }
 
-    return this.view.getUint8(address - this.offset);
+    return BigInt(this.view.getUint8(address - this.offset));
   }
 
-  loadU16(address: number): number {
+  loadU16(address: number): bigint {
     if (!this.withinBounds(address, 2)) {
       throw new Trap(Cause.LoadAccessFault, BigInt(address));
     }
 
-    return this.view.getUint16(address - this.offset, true);
+    return BigInt(this.view.getUint16(address - this.offset, true));
   }
 
-  loadU32(address: number): number {
+  loadU32(address: number): bigint {
     if (!this.withinBounds(address, 4)) {
       throw new Trap(Cause.LoadAccessFault, BigInt(address));
     }
 
-    return this.view.getUint32(address - this.offset, true);
+    return BigInt(this.view.getUint32(address - this.offset, true));
   }
 
   loadU64(address: number): bigint {

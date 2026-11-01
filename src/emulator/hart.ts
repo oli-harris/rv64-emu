@@ -27,7 +27,7 @@ export default class Hart {
   }
 
   fetchInstruction() {
-    const instruction = this.memory.load32(this.programCounter);
+    const instruction = Number(this.memory.load32(this.programCounter));
     return instruction;
   }
 
