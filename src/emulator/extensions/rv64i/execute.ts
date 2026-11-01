@@ -6,6 +6,9 @@ import { Cause, Trap } from "../../trap";
 import { unhandledInstruction } from "../extension";
 import { RV64i } from "./instructions";
 
+const SHAMT_MASK = 0x3fn; // 6 bits for RV64
+const SHAMTW_MASK = 0x1fn; // 5 bits for RV32
+
 function branchCondition(hart: Hart, offset: number, condition: boolean): void {
   if (condition) {
     const targetAddress = hart.programCounter + offset;
@@ -222,15 +225,33 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     case RV64i.SLLI: {
       const { rd, rs1, imm } = decodedInstruction as Decoded.I;
 
-      const shamt = BigInt(imm) & 0x3fn; // 6 bits for RV64
+      const shamt = BigInt(imm) & SHAMT_MASK;
       const val = hart.register.get(rs1);
       const result = val << shamt;
 
       hart.register.set(rd, result);
       break;
     }
-    // case RV64i.SRLI:
-    // case RV64i.SRAI:
+    case RV64i.SRLI: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+
+      const shamt = BigInt(imm) & SHAMT_MASK;
+      const val = hart.register.get(rs1);
+      const result = val >> shamt;
+
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.SRAI: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+
+      const shamt = BigInt(imm) & SHAMT_MASK;
+      const val = hart.register.getSigned(rs1);
+      const result = BigInt.asIntN(64, val >> shamt);
+
+      hart.register.set(rd, result);
+      break;
+    }
     case RV64i.ADDIW: {
       const { rd, rs1, imm } = decodedInstruction as Decoded.I;
 
@@ -241,9 +262,36 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       hart.register.set(rd, result);
       break;
     }
-    // case RV64i.SLLIW:
-    // case RV64i.SRLIW:
-    // case RV64i.SRAIW:
+    case RV64i.SLLIW: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+
+      const shamt = BigInt(imm) & SHAMTW_MASK;
+      const val = hart.register.getLower32(rs1);
+      const result = BigInt.asIntN(32, val << shamt);
+
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.SRLIW: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+
+      const shamt = BigInt(imm) & SHAMTW_MASK;
+      const val = hart.register.getLower32(rs1);
+      const result = BigInt.asIntN(32, val >> shamt);
+
+      hart.register.set(rd, result);
+      break;
+    }
+    case RV64i.SRAIW: {
+      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+
+      const shamt = BigInt(imm) & SHAMTW_MASK;
+      const val = hart.register.getLower32Signed(rs1);
+      const result = BigInt.asIntN(32, val >> shamt);
+
+      hart.register.set(rd, result);
+      break;
+    }
     case RV64i.ADDW: {
       const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
 
