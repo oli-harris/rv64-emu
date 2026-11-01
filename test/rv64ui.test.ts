@@ -9,6 +9,7 @@ const testElfs = readdirSync(testDir).filter((file) => file.endsWith(".elf"));
 describe("rv64ui", () => {
   it.each(testElfs)("%s", (name) => {
     const elf = loadElf(readElfFile(testDir + name));
-    expect(runRiscVTest(elf)).toBe(1n);
+    const result = runRiscVTest(elf, false);
+    expect(result, `${name} failed test case ${result >> 1n}`).toBe(1n);
   });
 });
