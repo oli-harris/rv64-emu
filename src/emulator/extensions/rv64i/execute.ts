@@ -52,7 +52,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     case RV64i.JALR: {
       const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
       const baseAddress = hart.register.get(rs1);
-      const targetAddress = addressSum(baseAddress, offset) & ~1;
+      const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(offset)) & ~1n);
       if (instructionMisaligned(targetAddress)) throw new Trap(Cause.InstructionMisaligned, BigInt(targetAddress));
 
       const returnAddress = hart.programCounter + 4;
