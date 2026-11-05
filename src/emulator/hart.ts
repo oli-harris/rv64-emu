@@ -3,6 +3,7 @@ import { nameOfExtension, nameOfInstruction, type Extension } from "./extensions
 import RV64i from "./extensions/rv64i";
 import Zicsr from "./extensions/Zicsr";
 import Privileged from "./extensions/Privileged";
+import M from "./extensions/M";
 import type Memory from "./memory";
 import Register from "./register";
 import { Cause, Trap } from "./trap";
@@ -13,7 +14,7 @@ export default class Hart {
   register: Register;
   csr: BigUint64Array;
   programCounter: number;
-  extensions: Extension[] = [new RV64i(), new Zicsr(), new Privileged()];
+  extensions: Extension[] = [new RV64i(), new Zicsr(), new Privileged(), new M()];
   mode: number;
   nextProgramCounter: number;
 

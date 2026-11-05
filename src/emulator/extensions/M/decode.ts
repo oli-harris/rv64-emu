@@ -21,6 +21,10 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.R(M.DIV, rawInstruction);
         case 0b101:
           return Encoding.R(M.DIVU, rawInstruction);
+        case 0b110:
+          return Encoding.R(M.REM, rawInstruction);
+        case 0b111:
+          return Encoding.R(M.REMU, rawInstruction);
         default:
           return null;
       }
