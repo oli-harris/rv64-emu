@@ -336,7 +336,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     case RV64i.FENCE:
       // no-op
       break;
-    case RV64i.FENCE_ISO:
+    case RV64i.FENCE_TSO:
       // no-op
       break;
     // case RV64i.PAUSE:
@@ -500,6 +500,9 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       hart.register.setLower32Signed(rd, result);
       break;
     }
+    case RV64i.FENCE_I:
+      // no-op
+      break;
     default:
       unhandledInstruction(decodedInstruction);
   }

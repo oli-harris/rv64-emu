@@ -35,7 +35,7 @@ export const RV64i = {
   OR: 32,
   AND: 33,
   FENCE: 34,
-  FENCE_ISO: 35,
+  FENCE_TSO: 35,
   PAUSE: 36,
   ECALL: 37,
   EBREAK: 38,
@@ -55,6 +55,8 @@ export const RV64i = {
   SLLW: 51,
   SRLW: 52,
   SRAW: 53,
+  // Zifenci (used to be RV32i)
+  FENCE_I: 54,
 } as const;
 
 export type RV64i = (typeof RV64i)[keyof typeof RV64i];

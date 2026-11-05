@@ -138,15 +138,20 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return null;
       }
     case OPCode.MISC_MEM: {
-      if (func3(rawInstruction) !== 0b000) return null;
-
-      switch (imm12U(rawInstruction)) {
-        case 0x833:
-          return Encoding.I(RV64i.FENCE_ISO, rawInstruction);
-        case 0x010:
-          return Encoding.I(RV64i.PAUSE, rawInstruction);
+      switch (func3(rawInstruction)) {
+        case 0b000:
+          switch (imm12U(rawInstruction)) {
+            case 0x833:
+              return Encoding.I(RV64i.FENCE_TSO, rawInstruction);
+            case 0x010:
+              return Encoding.I(RV64i.PAUSE, rawInstruction);
+            default:
+              return Encoding.I(RV64i.FENCE, rawInstruction);
+          }
+        case 0b001:
+          return Encoding.I(RV64i.FENCE_I, rawInstruction);
         default:
-          return Encoding.I(RV64i.FENCE, rawInstruction);
+          return null;
       }
     }
     case OPCode.SYSTEM:
