@@ -41,6 +41,10 @@ export function imm12(rawInstruction: number): number {
   return signedBits(rawInstruction, 31, 20);
 }
 
+export function imm12U(rawInstruction: number): number {
+  return bits(rawInstruction, 31, 20);
+}
+
 export function instructionMisaligned(address: number): boolean {
   return !!(address & 0x3);
 }
@@ -64,12 +68,11 @@ export const Encoding = {
     };
   },
   IU(instruction: number, rawInstruction: number) {
-    const imm12U = bits(rawInstruction, 31, 20);
     return {
       instruction,
       rd: rd(rawInstruction),
       rs1: rs1(rawInstruction),
-      imm: imm12U,
+      imm: imm12U(rawInstruction),
     };
   },
   S(instruction: number, rawInstruction: number) {

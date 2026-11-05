@@ -1,6 +1,6 @@
 import { OPCode } from "../../constants";
 import type { DecodedInstruction } from "../../decoded";
-import { checkBit, Encoding, func3, func7, imm12, opcode } from "../../encoding";
+import { checkBit, Encoding, func3, func7, imm12, imm12U, opcode } from "../../encoding";
 import { RV64i } from "./instructions";
 
 export function decode(rawInstruction: number): DecodedInstruction | null {
@@ -13,7 +13,7 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
       return Encoding.J(RV64i.JAL, rawInstruction);
     case OPCode.JALR:
       if (func3(rawInstruction) === 0b000) return Encoding.I(RV64i.JALR, rawInstruction);
-      break;
+      return null;
     case OPCode.BRANCH:
       switch (func3(rawInstruction)) {
         case 0b000:
@@ -28,8 +28,9 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.B(RV64i.BLTU, rawInstruction);
         case 0b111:
           return Encoding.B(RV64i.BGEU, rawInstruction);
+        default:
+          return null;
       }
-      break;
     case OPCode.LOAD:
       switch (func3(rawInstruction)) {
         case 0b000:
@@ -46,8 +47,9 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.I(RV64i.LWU, rawInstruction);
         case 0b011:
           return Encoding.I(RV64i.LD, rawInstruction);
+        default:
+          return null;
       }
-      break;
     case OPCode.STORE:
       switch (func3(rawInstruction)) {
         case 0b000:
@@ -58,8 +60,9 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.S(RV64i.SW, rawInstruction);
         case 0b011:
           return Encoding.S(RV64i.SD, rawInstruction);
+        default:
+          return null;
       }
-      break;
     case OPCode.OP_IMM:
       switch (func3(rawInstruction)) {
         case 0b000:
@@ -79,35 +82,34 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
           return Encoding.I(RV64i.ORI, rawInstruction);
         case 0b111:
           return Encoding.I(RV64i.ANDI, rawInstruction);
+        default:
+          return null;
       }
-      break;
     case OPCode.OP:
-      switch (func3(rawInstruction)) {
-        case 0b000:
-          switch (func7(rawInstruction)) {
-            case 0b0000000:
-              return Encoding.R(RV64i.ADD, rawInstruction);
-            case 0b0100000:
-              return Encoding.R(RV64i.SUB, rawInstruction);
-          }
-          break;
-        case 0b001:
+      switch ((func7(rawInstruction) << 3) | func3(rawInstruction)) {
+        case 0b0000000_000:
+          return Encoding.R(RV64i.ADD, rawInstruction);
+        case 0b0100000_000:
+          return Encoding.R(RV64i.SUB, rawInstruction);
+        case 0b0000000_001:
           return Encoding.R(RV64i.SLL, rawInstruction);
-        case 0b010:
+        case 0b0000000_010:
           return Encoding.R(RV64i.SLT, rawInstruction);
-        case 0b011:
+        case 0b0000000_011:
           return Encoding.R(RV64i.SLTU, rawInstruction);
-        case 0b100:
+        case 0b0000000_100:
           return Encoding.R(RV64i.XOR, rawInstruction);
-        case 0b101:
-          if (checkBit(rawInstruction, 30)) return Encoding.R(RV64i.SRA, rawInstruction);
+        case 0b0000000_101:
           return Encoding.R(RV64i.SRL, rawInstruction);
-        case 0b110:
+        case 0b0100000_101:
+          return Encoding.R(RV64i.SRA, rawInstruction);
+        case 0b0000000_110:
           return Encoding.R(RV64i.OR, rawInstruction);
-        case 0b111:
+        case 0b0000000_111:
           return Encoding.R(RV64i.AND, rawInstruction);
+        default:
+          return null;
       }
-      break;
     case OPCode.OP_IMM_32:
       switch (func3(rawInstruction)) {
         case 0b000:
@@ -117,43 +119,48 @@ export function decode(rawInstruction: number): DecodedInstruction | null {
         case 0b101:
           if (checkBit(rawInstruction, 30)) return Encoding.I(RV64i.SRAIW, rawInstruction);
           return Encoding.I(RV64i.SRLIW, rawInstruction);
+        default:
+          return null;
       }
-      break;
     case OPCode.OP_32:
-      switch (func3(rawInstruction)) {
-        case 0b000:
-          if (checkBit(rawInstruction, 30)) return Encoding.R(RV64i.SUBW, rawInstruction);
+      switch ((func7(rawInstruction) << 3) | func3(rawInstruction)) {
+        case 0b0000000_000:
           return Encoding.R(RV64i.ADDW, rawInstruction);
-        case 0b001:
+        case 0b0100000_000:
+          return Encoding.R(RV64i.SUBW, rawInstruction);
+        case 0b0000000_001:
           return Encoding.R(RV64i.SLLW, rawInstruction);
-        case 0b101:
-          if (checkBit(rawInstruction, 30)) return Encoding.R(RV64i.SRAW, rawInstruction);
+        case 0b0000000_101:
           return Encoding.R(RV64i.SRLW, rawInstruction);
+        case 0b0100000_101:
+          return Encoding.R(RV64i.SRAW, rawInstruction);
+        default:
+          return null;
       }
-      break;
-    case OPCode.MISC_MEM:
-      if (func3(rawInstruction) === 0b000) {
-        switch (imm12(rawInstruction)) {
-          case 0x833:
-            return Encoding.I(RV64i.FENCE_ISO, rawInstruction);
-          case 0x010:
-            return Encoding.I(RV64i.PAUSE, rawInstruction);
-          default:
-            return Encoding.I(RV64i.FENCE, rawInstruction);
-        }
-      }
-      break;
-    case OPCode.SYSTEM:
-      if (func3(rawInstruction) === 0b000) {
-        switch (imm12(rawInstruction)) {
-          case 0:
-            return Encoding.I(RV64i.ECALL, rawInstruction);
-          case 1:
-            return Encoding.I(RV64i.EBREAK, rawInstruction);
-        }
-      }
-      break;
-  }
+    case OPCode.MISC_MEM: {
+      if (func3(rawInstruction) !== 0b000) return null;
 
-  return null;
+      switch (imm12U(rawInstruction)) {
+        case 0x833:
+          return Encoding.I(RV64i.FENCE_ISO, rawInstruction);
+        case 0x010:
+          return Encoding.I(RV64i.PAUSE, rawInstruction);
+        default:
+          return Encoding.I(RV64i.FENCE, rawInstruction);
+      }
+    }
+    case OPCode.SYSTEM:
+      if (func3(rawInstruction) !== 0b000) return null;
+
+      switch (imm12(rawInstruction)) {
+        case 0:
+          return Encoding.I(RV64i.ECALL, rawInstruction);
+        case 1:
+          return Encoding.I(RV64i.EBREAK, rawInstruction);
+        default:
+          return null;
+      }
+    default:
+      return null;
+  }
 }
