@@ -1,18 +1,23 @@
 #!/bin/sh
-# usage: testinst.sh <suite> [test_name ...]
+# usage: testinst.sh <suite> [env] [test ...]
 suite=$1
-shift 
+env=$2
 
 if [ -z "$suite" ]; then
-  echo "usage: $0 <suite> [exact_name ...]" >&2
+  echo "usage: $0 <suite> [env] [test ...]" >&2
   exit 1
 fi
 
-if [ $# -eq 0 ]; then
-  # match all names in suite
+shift 2
+
+if [ -z "$env" ]; then
+  # whole suite
   pattern="$suite > "
+elif [ $# -eq 0 ]; then
+  # whole env
+  pattern="$suite > $suite-$env-" 
 else
-  # join all test names
+  # exact tests
   names=""
   for name in "$@"; do
     names="$names|$suite-$name"

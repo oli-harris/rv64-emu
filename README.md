@@ -24,4 +24,4 @@ A RV64 ISA emulator that runs in the browser, built to study how far JavaScript 
 
 ## Testing
 
-The emulator is validated against the official [RISC-V testing suite](https://github.com/riscv/riscv-tests). Run `pnpm testinst <suite> [<test_name> ...]` to select and run tests.
+The emulator is validated against the official [RISC-V testing suite](https://github.com/riscv/riscv-tests). Run `pnpm testinst <suite> [environment] [<test_name> ...]` to select individual or multiple tests.
