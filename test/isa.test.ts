@@ -14,7 +14,11 @@ for (const suite of testSuites) {
     it.each(elfs)("%s", (name) => {
       const elf = loadElf(readElfFile(dir + name));
       const result = runRiscVTest(elf, false);
-      expect(result, `${name} failed test case ${result >> 1n}`).toBe(1n);
+
+      const trapped = (result & 1337n) === 1337n;
+      const message = trapped ? `${name} hit an unhandled exception` : `${name} failed test case ${result >> 1n}`;
+
+      expect(result, message).toBe(1n);
     });
   });
 }

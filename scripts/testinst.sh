@@ -20,9 +20,10 @@ else
   # exact tests
   names=""
   for name in "$@"; do
-    names="$names|$suite-$name"
+    names="$names|$suite-$env-$name"
   done
-  pattern="$suite > ($names)\$" 
+  names=${names#|}
+  pattern="$suite > ($names)\$"
 fi
 
 pnpm vitest run isa --reporter=tree --hideSkippedTests -t "$pattern"
