@@ -4,7 +4,7 @@ import { readElfFile, runRiscVTest } from "./run";
 import loadElf from "../src/loader/loadElf";
 
 const testDir = "test/riscv/rv64ui/";
-const testElfs = readdirSync(testDir).filter((file) => file.endsWith(".elf"));
+const testElfs = readdirSync(testDir);
 
 describe("rv64ui", () => {
   it.each(testElfs)("%s", (name) => {

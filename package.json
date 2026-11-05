@@ -8,8 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
-    "testinst": "sh -c 'vitest run rv64ui --reporter=verbose --hideSkippedTests -t \"$0.elf\"'",
-    "testinsts": "sh -c 'p=$0; r=; for i in \"$@\"; do if [ \"$i\" = \"*\" ]; then r=\"|$p-\"; break; fi; r=\"$r|$p-$i.elf\"; done; [ $# -eq 0 ] && r=\"|$p-\"; vitest run rv64ui --reporter=verbose --hideSkippedTests -t \"${r#|}\"'",
+    "testinst": "sh -c 'vitest run rv64ui --reporter=verbose --hideSkippedTests -t \"$0\\$\"'",
+    "testinsts": "sh -c 'p=$0; r=; for i in \"$@\"; do if [ \"$i\" = \"*\" ]; then r=\"|$p-\"; break; fi; r=\"$r|$p-$i\\$\"; done; [ $# -eq 0 ] && r=\"|$p-\"; vitest run rv64ui --reporter=verbose --hideSkippedTests -t \"${r#|}\"'",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
