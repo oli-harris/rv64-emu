@@ -1,9 +1,10 @@
+import { OPCode } from "../../constants";
 import type { DecodedInstruction } from "../../decoded";
-import { OPCode as OP, opcode, Encoding, func3 } from "../../encoding";
+import { opcode, Encoding, func3 } from "../../encoding";
 import { Zicsr } from "./instructions";
 
 export function decode(rawInstruction: number): DecodedInstruction | null {
-  if (opcode(rawInstruction) != OP.SYSTEM) return null;
+  if (opcode(rawInstruction) != OPCode.SYSTEM) return null;
 
   switch (func3(rawInstruction)) {
     case 0b001:
