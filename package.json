@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "testinst": "sh scripts/testinst.sh",
+    "testsuite": "sh scripts/testsuite.sh",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
