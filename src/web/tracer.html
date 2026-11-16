@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ELF Tracer</title>
+    <script>
+      // Runs before first paint
+      const theme =
+        localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    </script>
+  </head>
+  <body class="bg-bg font-mono text-[13px] text-fg xl:flex xl:h-dvh xl:flex-col xl:overflow-hidden">
+    <script type="module" src="./tracer/index.ts"></script>
+  </body>
+</html>

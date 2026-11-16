@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Catppuccin palette: Latte by default, Mocha when <html> has the .dark class (set in tracer.html, toggled in Tracer.svelte) */
+:root {
+  color-scheme: light;
+  --bg: #eff1f5; /* base */
+  --panel: #e6e9ef; /* mantle */
+  --line: #bcc0cc; /* surface1 */
+  --fg: #4c4f69; /* text */
+  --dim: #5c5f77; /* subtext1 */
+  --accent: #8839ef; /* mauve */
+  --warn: #b84a00; /* peach, darkened: the stock #fe640b is unreadable as text on base */
+  --danger: #d20f39; /* red */
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #1e1e2e; /* base */
+  --panel: #181825; /* mantle */
+  --line: #45475a; /* surface1 */
+  --fg: #cdd6f4; /* text */
+  --dim: #9399b2; /* overlay2 */
+  --accent: #b4befe; /* lavender */
+  --warn: #fab387; /* peach */
+  --danger: #f38ba8; /* red */
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-dim: var(--dim);
+  --color-accent: var(--accent);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}

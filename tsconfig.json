@@ -3,7 +3,7 @@
     "target": "esnext",
     "module": "esnext",
     "lib": ["ESNext", "DOM"],
-    "types": ["vite/client", "node"],
+    "types": ["vite/client", "node", "svelte"],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 
