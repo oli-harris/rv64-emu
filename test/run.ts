@@ -1,19 +1,15 @@
-import { readFileSync } from "node:fs";
-import Hart from "../src/emulator/hart";
-import Memory from "../src/emulator/memory";
-import { type ELF } from "../src/loader/loadElf";
+import Hart from "@/emulator/hart";
+import Memory from "@/emulator/memory";
+import { type ELF } from "@/loader/loadElf";
 
 const memoryBase = 0x80000000;
 const memorySize = 1 << 20; // 1 MiB
 const batchCycles = 256;
 const maxBatches = 1000;
 
-export function readElfFile(fileName: string): ArrayBuffer {
-  const fileBuffer = readFileSync(fileName);
-  return fileBuffer.buffer.slice(fileBuffer.byteOffset, fileBuffer.byteOffset + fileBuffer.byteLength);
-}
+export const unsupportedEnvs = new Set(["v"]);
 
-export function runRiscVTest(elf: ELF, verbose: boolean): bigint {
+export function runRiscVTest(elf: ELF, verbose = false): bigint {
   const memory = new Memory(memorySize, memoryBase);
   for (const segment of elf.segments) {
     memory.loadBinary(segment.data, Number(segment.vaddr));
@@ -37,4 +33,10 @@ export function runRiscVTest(elf: ELF, verbose: boolean): bigint {
     }
   }
   throw new Error(`Test failed to halt after ${(maxBatches * batchCycles).toLocaleString()} cycles`);
+}
+
+export function describeResult(result: bigint): string {
+  if (result === 1n) return "Passed";
+  if ((result & 1337n) === 1337n) return "Hit an unhandled exception";
+  return `Failed test case ${result >> 1n}`;
 }
