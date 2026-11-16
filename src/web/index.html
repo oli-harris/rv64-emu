@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RV64 Emulator</title>
+    <link rel="stylesheet" href="./app.css" />
+    <script>
+      // Runs before first paint; same stored theme as the other pages
+      const theme =
+        localStorage.getItem("theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    </script>
   </head>
-  <body></body>
+  <body class="bg-bg font-mono text-[13px] text-fg">
+    <script type="module" src="./home/index.ts"></script>
+  </body>
 </html>

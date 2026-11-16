@@ -11,6 +11,7 @@
   --accent: #8839ef; /* mauve */
   --warn: #b84a00; /* peach, darkened: the stock #fe640b is unreadable as text on base */
   --danger: #d20f39; /* red */
+  --ok: #2f7d1e; /* green, darkened: the stock #40a02b is too faint as text on base */
 }
 
 .dark {
@@ -23,6 +24,7 @@
   --accent: #b4befe; /* lavender */
   --warn: #fab387; /* peach */
   --danger: #f38ba8; /* red */
+  --ok: #a6e3a1; /* green */
 }
 
 @theme inline {
@@ -34,6 +36,7 @@
   --color-accent: var(--accent);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
+  --color-ok: var(--ok);
 }
 
 ::selection {
