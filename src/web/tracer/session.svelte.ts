@@ -1,7 +1,8 @@
-import { CSR, Mode } from "../../emulator/constants";
-import Hart from "../../emulator/hart";
-import Memory from "../../emulator/memory";
-import loadElf, { type ELF } from "../../loader/loadElf";
+import { CSR, Mode } from "@/emulator/constants";
+import Hart from "@/emulator/hart";
+import Memory from "@/emulator/memory";
+import loadElf, { type ELF } from "@/loader/loadElf";
+import { describeResult } from "@test/run";
 import { ABI, callDepthChange, disassemble, hex } from "./lib/disassemble";
 import { sortSymbols, symbolize, type SymbolEntry } from "./lib/symbols";
 import type { MemoryLine, Row, Value } from "./lib/types";
@@ -100,7 +101,9 @@ export class TracerSession {
           text: byte < 0 ? "--" : hex(byte, 2),
           changed: before !== undefined && before[row * 16 + column] !== byte,
         })),
-        text: line.map((byte) => (byte < 0 ? " " : byte >= 0x20 && byte < 0x7f ? String.fromCharCode(byte) : ".")).join(""),
+        text: line
+          .map((byte) => (byte < 0 ? " " : byte >= 0x20 && byte < 0x7f ? String.fromCharCode(byte) : "."))
+          .join(""),
       };
     });
   }
@@ -122,7 +125,10 @@ export class TracerSession {
       pc,
       info: [
         ["pc", hex(pc, 8) + (pcSymbol === undefined ? "" : ` <${pcSymbol}>`)],
-        ["mode", (Object.entries(Mode).find(([, value]) => value === current.mode)?.[0] ?? String(current.mode)).toLowerCase()],
+        [
+          "mode",
+          (Object.entries(Mode).find(([, value]) => value === current.mode)?.[0] ?? String(current.mode)).toLowerCase(),
+        ],
         ["steps", this.steps.toLocaleString()],
         ...(this.isTest ? [["test", String(current.register.get(GP))] satisfies [string, string]] : []),
       ],
@@ -184,7 +190,7 @@ export class TracerSession {
         const value = hart.memory.loadU64(this.toHost);
         if (value !== 0n) {
           if (!this.isTest) this.status = `Halted: tohost = 0x${hex(value, 1)}`;
-          else this.status = value === 1n ? "Passed all tests" : `Failed test ${value >> 1n}`;
+          else this.status = value === 1n ? "Passed all tests" : describeResult(value);
           return true;
         }
       }
@@ -296,13 +302,22 @@ export class TracerSession {
     this.reset();
   }
 
-  openFile = (file: File) => {
-    this.fileName = file.name;
-    file
-      .arrayBuffer()
-      .then((buffer) => this.load(buffer))
-      .catch((error: unknown) => (this.status = String(error)));
-  };
+  private open(name: string, buffer: Promise<ArrayBuffer>) {
+    this.fileName = name;
+    buffer.then((bytes) => this.load(bytes)).catch((error: unknown) => (this.status = String(error)));
+  }
+
+  openFile = (file: File) => this.open(file.name, file.arrayBuffer());
+
+  // For links from other pages, e.g. a test on the compliance page
+  openUrl = (url: string, name = url.split("/").pop() || url) =>
+    this.open(
+      name,
+      fetch(url).then((response) => {
+        if (!response.ok) throw new Error(`Could not load ${name}: HTTP ${response.status}`);
+        return response.arrayBuffer();
+      })
+    );
 
   toggleBreakpoint = (address: number) => {
     const next = new Set(this.breakpoints);

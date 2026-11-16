@@ -9,6 +9,9 @@
   import { TracerSession } from "./session.svelte";
 
   const session = new TracerSession();
+  // tracer.html?elf=<url> opens that ELF straight away
+  const elfUrl = new URLSearchParams(location.search).get("elf");
+  if (elfUrl) session.openUrl(elfUrl);
   const view = $derived(session.view);
 </script>
 

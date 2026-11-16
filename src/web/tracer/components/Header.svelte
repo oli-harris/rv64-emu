@@ -1,5 +1,7 @@
 <script lang="ts">
   import { button, input, muted } from "../../shared/styles";
+  import Prompt from "../../shared/Prompt.svelte";
+  import ThemeToggle from "../../shared/ThemeToggle.svelte";
 
   type Props = {
     loaded: boolean;
@@ -22,7 +24,6 @@
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
   let fileInput: HTMLInputElement;
   let breakpoint = $state("");
-  let dark = $state(document.documentElement.classList.contains("dark"));
 
   function open(event: Event) {
     const file = (event.currentTarget as HTMLInputElement).files?.[0];
@@ -57,12 +58,6 @@
     onbreak(breakpoint);
     breakpoint = "";
   }
-
-  function toggleTheme() {
-    dark = !dark;
-    document.documentElement.classList.toggle("dark", dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
-  }
 </script>
 
 <svelte:window {onkeydown} />
@@ -72,7 +67,7 @@
   class="sticky top-0 z-10 grid grid-cols-2 items-center gap-x-4 gap-y-4 border-b border-line bg-bg px-4 py-3 lg:grid-cols-[1fr_auto_1fr]"
 >
   <div class="flex items-center gap-3">
-    <h1 class="font-bold text-accent"><span class={muted}>~/</span>elf-tracer</h1>
+    <h1 class="font-bold text-accent"><a class="{muted} hover:text-accent" href="./" title="Home">~/</a>elf-tracer</h1>
     <label
       class="{button} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
       title="Open an ELF file ({mod}O)"
@@ -114,13 +109,7 @@
     </form>
   </div>
 
-  <button
-    class="{button} order-2 justify-self-end lg:order-3"
-    onclick={toggleTheme}
-    aria-label="Switch to {dark ? 'light' : 'dark'} theme"
-  >
-    {dark ? "light" : "dark"}
-  </button>
+  <ThemeToggle class="order-2 justify-self-end lg:order-3" />
 
   <!-- Second row spans the grid: the status is centred on the page itself, so the pc and its symbol get the room either side -->
   <div
@@ -130,11 +119,7 @@
       {#if loaded}<span class={muted}>{ontest ? 'test=' : 'file='}</span>{fileName}{/if}
     </span>
 
-    <span class="flex w-full items-center gap-2 lg:absolute lg:left-1/2 lg:w-auto lg:-translate-x-1/2" role="status">
-      <span class="text-accent" aria-hidden="true">&gt;</span>
-      {status}
-      <span class="inline-block h-[1em] w-[0.6em] bg-accent motion-safe:animate-pulse" aria-hidden="true"></span>
-    </span>
+    <Prompt text={status} class="w-full lg:absolute lg:left-1/2 lg:w-auto lg:-translate-x-1/2" />
 
     <!-- The first entry (the pc and its symbol) gives way if space still runs out -->
     <div class="flex w-full min-w-0 flex-wrap gap-x-4 gap-y-1 lg:w-auto lg:max-w-[calc(50%-9rem)] lg:flex-nowrap">
