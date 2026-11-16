@@ -36,3 +36,6 @@ export function runTest(buffer: ArrayBuffer): Result {
 
 // Opens a test in the ELF tracer
 export const tracerHref = (test: TestFile) => `./tracer.html?${new URLSearchParams({ elf: test.url })}`;
+
+export const passedCount = (files: TestFile[], results: ReadonlyMap<string, Result>) =>
+  files.filter((test) => results.get(test.name)?.passed).length;

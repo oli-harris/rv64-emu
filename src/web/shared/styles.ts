@@ -9,3 +9,10 @@ export const muted = "text-dim";
 export const changed = "font-bold text-warn";
 // A listing that scrolls inside its panel: capped below xl, where the page scrolls, and filling the column above
 export const scroller = "relative max-h-[70vh] overflow-auto xl:max-h-none xl:min-h-0 xl:flex-1";
+// Native <details>: hide the default marker and rotate a ▸ chevron instead. Groups are named so a nested
+// section's chevron follows its own <details>, not the outer one: use group/section outside, group/inner inside
+export const summary =
+  "cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-accent";
+export const chevron = "inline-block transition-transform motion-reduce:transition-none group-open/section:rotate-90";
+export const innerChevron =
+  "inline-block transition-transform motion-reduce:transition-none group-open/inner:rotate-90";
