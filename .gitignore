@@ -26,3 +26,4 @@ dist-ssr
 # RISC-V Test files
 riscv-tests/
 *.dump
+toolchain/
