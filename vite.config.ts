@@ -29,6 +29,7 @@ const riscvTests: Plugin = {
 };
 
 export default defineConfig({
+  base: process.env.CI === "true" ? "/rv64-emu/" : "/", // Serve at /rv-64/ for GitHub Pages
   root: "src/web", // html entry points live beside the web code, not in the project root
   // The riscv-test binaries are served as-is at the same URL in dev and in dist/, e.g. /rv64ui/rv64ui-p-add
   publicDir: testBinaries,
