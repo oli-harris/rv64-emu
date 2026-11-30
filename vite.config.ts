@@ -1,46 +1,75 @@
-import { readdirSync, type Dirent } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { resolve, sep } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
-import type { Plugin } from "vite";
+import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
-const testBinaries = resolve(import.meta.dirname, "test/riscv");
+const mounts = {
+  test: resolve(import.meta.dirname, "test/riscv"),
+  bench: resolve(import.meta.dirname, "bench/riscv"),
+};
 
-// `virtual:riscv-tests` lists the test binaries as paths relative to the public dir, e.g. "rv64ui/rv64ui-p-add".
-// Public files cannot be imported or globbed, so the list is read from disk here
-// shortcut: read once per dev server start, restart `pnpm dev` after rebuilding the tests
-const riscvTests: Plugin = {
-  name: "riscv-tests",
-  resolveId: (id) => (id === "virtual:riscv-tests" ? "\0virtual:riscv-tests" : undefined),
+const listBinaries = (mount: keyof typeof mounts) =>
+  readdirSync(mounts[mount], { recursive: true, encoding: "utf8" })
+    .filter((path) => !path.split(sep).some((part) => part.startsWith(".")) && !path.endsWith(".dump"))
+    .filter((path) => statSync(resolve(mounts[mount], path)).isFile())
+    .map((path) => `${mount}/${path.split(sep).join("/")}`);
+
+// virtual:riscv-binaries, URL paths to binaries
+const riscvBinaries: Plugin = {
+  name: "riscv-binaries",
+  resolveId: (id) => (id === "virtual:riscv-binaries" ? "\0virtual:riscv-binaries" : undefined),
   load(id) {
-    if (id !== "\0virtual:riscv-tests") return;
-    // Suite folders only, and no hidden files such as .DS_Store
-    const visible = (entry: Dirent) => !entry.name.startsWith(".");
-    const files = readdirSync(testBinaries, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && visible(entry))
-      .flatMap((suite) =>
-        readdirSync(resolve(testBinaries, suite.name), { withFileTypes: true })
-          .filter((entry) => entry.isFile() && visible(entry) && !entry.name.endsWith(".dump"))
-          .map((entry) => `${suite.name}/${entry.name}`)
-      );
-    return `export default ${JSON.stringify(files)};`;
+    if (id !== "\0virtual:riscv-binaries") return;
+    return `export const tests = ${JSON.stringify(listBinaries("test"))};
+            export const benchmarks = ${JSON.stringify(listBinaries("bench"))};`;
   },
+  configureServer(server) {
+    for (const [mount, dir] of Object.entries(mounts)) {
+      server.middlewares.use(`/${mount}`, (req, res, next) => {
+        const file = resolve(dir, "." + decodeURIComponent(req.url!.split("?")[0]));
+        if (!file.startsWith(dir + sep) || statSync(file, { throwIfNoEntry: false })?.isFile() !== true) return next();
+        res.setHeader("Content-Type", "application/octet-stream");
+        res.end(readFileSync(file));
+      });
+    }
+  },
+  generateBundle() {
+    for (const mount of Object.keys(mounts) as (keyof typeof mounts)[]) {
+      for (const fileName of listBinaries(mount)) {
+        this.emitFile({
+          type: "asset",
+          fileName,
+          source: readFileSync(resolve(mounts[mount], fileName.slice(mount.length + 1))),
+        });
+      }
+    }
+  },
+};
+
+// Set headers in middleware for precise performance
+const isolate: Connect.NextHandleFunction = (_req, res, next) => {
+  res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+  res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+  next();
+};
+const isolation: Plugin = {
+  name: "isolation",
+  configureServer: (server) => void server.middlewares.use(isolate),
+  configurePreviewServer: (server) => void server.middlewares.use(isolate),
 };
 
 export default defineConfig({
   base: process.env.CI === "true" ? "/rv64-emu/" : "/", // Serve at /rv-64/ for GitHub Pages
-  root: "src/web", // html entry points live beside the web code, not in the project root
-  // The riscv-test binaries are served as-is at the same URL in dev and in dist/, e.g. /rv64ui/rv64ui-p-add
-  publicDir: testBinaries,
-  plugins: [riscvTests, svelte(), tailwindcss()],
+  root: "src/web",
+  plugins: [isolation, riscvBinaries, svelte(), tailwindcss()],
   build: {
     target: "esnext",
     outDir: "../../dist",
     emptyOutDir: true,
-    // Each page must be listed, or `vite build` only emits index.html
     rollupOptions: {
-      input: ["index.html", "tracer.html", "benchmark.html", "tests.html"].map((page) =>
+      input: ["index.html", "tracer.html", "benchmark.html", "benchmarks.html", "tests.html"].map((page) =>
         resolve(import.meta.dirname, "src/web", page)
       ),
     },
@@ -49,9 +78,10 @@ export default defineConfig({
     alias: {
       "@": resolve(import.meta.dirname, "src"),
       "@test": resolve(import.meta.dirname, "test"),
+      "@bench": resolve(import.meta.dirname, "bench"),
     },
   },
   test: {
-    root: ".", // tests live outside the web root
+    root: ".",
   },
 });

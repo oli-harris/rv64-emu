@@ -2,7 +2,7 @@ import { CSR, Mode } from "@/emulator/constants";
 import Hart from "@/emulator/hart";
 import Memory from "@/emulator/memory";
 import loadElf, { type ELF } from "@/loader/loadElf";
-import { describeResult } from "@test/run";
+import { describeTestResult } from "@test/test";
 import { ABI, callDepthChange, disassemble, hex } from "./lib/disassemble";
 import { sortSymbols, symbolize, type SymbolEntry } from "./lib/symbols";
 import type { MemoryLine, Row, Value } from "./lib/types";
@@ -190,7 +190,7 @@ export class TracerSession {
         const value = hart.memory.loadU64(this.toHost);
         if (value !== 0n) {
           if (!this.isTest) this.status = `Halted: tohost = 0x${hex(value, 1)}`;
-          else this.status = value === 1n ? "Passed all tests" : describeResult(value);
+          else this.status = value === 1n ? "Passed all tests" : describeTestResult(value);
           return true;
         }
       }

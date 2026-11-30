@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
-import { describeResult, runRiscVTest } from "./run";
-import loadElf from "../src/loader/loadElf";
+import { describeTestResult, testElf } from "./test";
 
 const testDir = "test/riscv/";
 const testSuites = ["rv64ui", "rv64um"];
@@ -17,10 +16,9 @@ for (const suite of testSuites) {
 
   describe(suite, () => {
     it.each(elfs)("%s", (name) => {
-      const elf = loadElf(readElfFile(dir + name));
-      const result = runRiscVTest(elf, false);
+      const result = testElf(readElfFile(dir + name));
 
-      expect(result, `${name}: ${describeResult(result)}`).toBe(1n);
+      expect(result, `${name}: ${describeTestResult(result)}`).toBe(1n);
     });
   });
 }

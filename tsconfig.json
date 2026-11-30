@@ -24,8 +24,9 @@
     /* Import aliases, mirrored in vite.config.ts resolve.alias */
     "paths": {
       "@/*": ["./src/*"],
-      "@test/*": ["./test/*"]
+      "@test/*": ["./test/*"],
+      "@bench/*": ["./bench/*"]
     }
   },
-  "include": ["src", "test", "vite.config.ts", "eslint.config.ts"]
+  "include": ["src", "test", "bench", "vite.config.ts", "eslint.config.ts"]
 }

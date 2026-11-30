@@ -1,5 +1,5 @@
 import type { DecodedInstruction } from "./decoded";
-import { nameOfExtension, nameOfInstruction, type Extension } from "./extensions/extension";
+import { type Extension } from "./extensions/extension";
 import RV64i from "./extensions/rv64i";
 import Zicsr from "./extensions/Zicsr";
 import Privileged from "./extensions/Privileged";
@@ -17,6 +17,7 @@ export default class Hart {
   extensions: Extension[] = [new RV64i(), new Zicsr(), new Privileged(), new M()];
   mode: number;
   nextProgramCounter: number;
+  instructionCount: number = 0;
 
   constructor(memory: Memory, entry: number = 0) {
     this.memory = memory;
@@ -59,6 +60,7 @@ export default class Hart {
       // Execute
       this.executeInstruction(decodedInstruction);
       this.programCounter = this.nextProgramCounter;
+      this.instructionCount += 1;
     } catch (error) {
       if (error instanceof Trap) {
         // Trap
@@ -68,28 +70,6 @@ export default class Hart {
         throw error;
       }
     }
-  }
-
-  stepDebug() {
-    const programCounterHex = `0x${this.programCounter.toString(16).padStart(8, "0")}`;
-    let text: string;
-
-    try {
-      const instruction = this.fetchInstruction();
-      const decodedInstruction = this.decodeInstruction(instruction);
-
-      const instructionHex = `0x${instruction.toString(16).padStart(8, "0")}`;
-      const instructionName = nameOfInstruction(decodedInstruction);
-      const extensionName = nameOfExtension(decodedInstruction);
-
-      text = `${instructionHex}\t${instructionName}\t(${extensionName})`;
-    } catch (error) {
-      text = `ERROR - ${(error as Error).message}`;
-    }
-
-    console.log(`${programCounterHex}:\t${text}`);
-
-    this.step();
   }
 
   takeTrap(mcause: number, tval: bigint) {
@@ -108,14 +88,5 @@ export default class Hart {
     this.csr[CSR.MSTATUS] = mstatus; // Write back to mstatus
     this.mode = Mode.Machine; // Set mode to M-Mode
     this.programCounter = Number(this.csr[CSR.MTVEC]); // Set PC to mtvec
-  }
-
-  runCycles(maxCycles: bigint) {
-    let cycles = BigInt(0);
-
-    while (cycles < maxCycles) {
-      this.step();
-      cycles++;
-    }
   }
 }
