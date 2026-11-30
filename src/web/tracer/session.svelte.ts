@@ -13,7 +13,8 @@ const MEMORY_SIZE = 16 * 1024 * 1024;
 const STEPS_PER_FRAME = 20_000;
 // Both listings render a fixed window around their address and scroll inside it
 const DISASSEMBLY_BYTES = 1024;
-const MEMORY_ROWS = 64;
+const MEMORY_ROWS = 80;
+const MEMORY_ROWS_BEFORE = 16; // lines kept above the memory address, so you can scroll back from it
 const GP = 3; // riscv-tests keep the number of the running test case in gp
 
 const CSR_NAMES = Object.keys(CSR).map((name) => name.toLowerCase());
@@ -27,6 +28,7 @@ export type View = {
   anchor: number;
   rows: Row[];
   memory: MemoryLine[];
+  memoryAnchor: number; // the memory address the listing scrolls to
 };
 
 // The debugger session. The emulator is plain mutable state; `view` is the snapshot the page renders, rebuilt by refresh()
@@ -35,8 +37,10 @@ export class TracerSession {
   symbols = $state.raw<SymbolEntry[]>([]);
   isTest = $state(false);
   running = $state(false);
-  status = $state("Load an ELF file to begin");
+  status = $state("Ready");
   fileName = $state("");
+  // What the header calls the program: test= / bench= for the bundled binaries, from their URL alone
+  kind = $state<"file" | "test" | "bench">("file");
   breakpoints = $state.raw(new Set<number>());
   disassemblyAddress = $state("pc");
   memoryAddress = $state("");
@@ -120,6 +124,7 @@ export class TracerSession {
     const anchor = target - (target % 4);
     const half = DISASSEMBLY_BYTES / 2;
     const start = Math.max(0, Math.floor(anchor / half) * half - half / 2);
+    const memoryAnchor = this.parseAddress(this.memoryAddress) ?? pc;
 
     this.view = {
       pc,
@@ -146,7 +151,8 @@ export class TracerSession {
           target: jump === undefined ? undefined : (symbolize(this.symbols, jump) ?? hex(jump, 8)),
         };
       }),
-      memory: this.memoryLines(current.memory, this.parseAddress(this.memoryAddress) ?? pc, stepped),
+      memory: this.memoryLines(current.memory, Math.max(0, memoryAnchor - MEMORY_ROWS_BEFORE * 16), stepped),
+      memoryAnchor,
     };
   }
 
@@ -302,8 +308,9 @@ export class TracerSession {
     this.reset();
   }
 
-  private open(name: string, buffer: Promise<ArrayBuffer>) {
+  private open(name: string, buffer: Promise<ArrayBuffer>, kind: typeof this.kind = "file") {
     this.fileName = name;
+    this.kind = kind;
     buffer.then((bytes) => this.load(bytes)).catch((error: unknown) => (this.status = String(error)));
   }
 
@@ -316,7 +323,8 @@ export class TracerSession {
       fetch(url).then((response) => {
         if (!response.ok) throw new Error(`Could not load ${name}: HTTP ${response.status}`);
         return response.arrayBuffer();
-      })
+      }),
+      url.includes("/bench/") ? "bench" : url.includes("/test/") ? "test" : "file"
     );
 
   toggleBreakpoint = (address: number) => {

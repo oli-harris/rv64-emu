@@ -3,9 +3,10 @@ import Hart from "../../../emulator/hart";
 import Memory from "../../../emulator/memory";
 import { callDepthChange, disassemble } from "./disassemble";
 
-it("disassembles decoded, illegal and unmapped words", () => {
+it("disassembles decoded, illegal, empty and unmapped words", () => {
   const memory = new Memory(12);
   memory.store32(0, 0x00100093); // addi ra, zero, 1
+  memory.store32(4, 0xffffffff); // not an instruction
   memory.store32(8, 0xfe000ee3); // beq zero, zero, -4
   const hart = new Hart(memory);
 
@@ -19,7 +20,9 @@ it("disassembles decoded, illegal and unmapped words", () => {
     ],
     target: undefined,
   });
-  expect(disassemble(hart, 4)).toEqual({ word: "00000000", name: "illegal", operands: [] });
+  expect(disassemble(hart, 4)).toEqual({ word: "ffffffff", name: "illegal", operands: [] });
+  memory.store32(4, 0);
+  expect(disassemble(hart, 4)).toEqual({ word: "00000000", name: "empty", operands: [] });
   expect(disassemble(hart, 8).target).toBe(4);
   expect(disassemble(hart, 12)).toEqual({ word: "--------", name: "", operands: [] });
 });

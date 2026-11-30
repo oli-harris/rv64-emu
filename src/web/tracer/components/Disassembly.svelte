@@ -6,7 +6,7 @@
   type Props = {
     rows: Row[];
     pc: number;
-    anchor: number; // the address the listing is centred on: the pc, or wherever the address box points
+    anchor: number; // the address the listing scrolls to: the pc, or wherever the address box points
     address: string;
     breakpoints: Set<number>;
     onaddress: (address: string) => void;
@@ -16,15 +16,22 @@
 
   let listing: HTMLElement;
 
-  // Centre the anchor when it moves out of sight; a row already in view is left where it is
-  $effect(() => {
-    void rows[0]?.address; // the window moved, so the anchor's row did too
+  // Bring the anchor to the top, so the code it runs into next is visible. Unless forced (Enter in the
+  // address box), a row already in view is left where it is
+  function snap(force = false) {
     const row = listing.querySelector<HTMLElement>(`[data-address="${anchor}"]`);
     if (!row) return;
 
     const above = row.offsetTop < listing.scrollTop;
     const below = row.offsetTop + row.offsetHeight > listing.scrollTop + listing.clientHeight;
-    if (above || below) listing.scrollTop = row.offsetTop - listing.clientHeight / 2;
+    // Keep a symbol label sitting directly above the row, e.g. "_start:"
+    const label = row.previousElementSibling instanceof HTMLDivElement ? row.previousElementSibling : row;
+    if (force || above || below) listing.scrollTop = label.offsetTop;
+  }
+
+  $effect(() => {
+    void rows[0]?.address; // the window moved, so the anchor's row did too
+    snap();
   });
 </script>
 
@@ -35,6 +42,7 @@
       class={input}
       value={address}
       oninput={(event) => onaddress(event.currentTarget.value)}
+      onkeydown={(event) => event.key === "Enter" && snap(true)}
       placeholder="pc, hex or symbol"
       aria-label="Disassembly address, symbol or register"
     />
@@ -56,8 +64,7 @@
       >
         <span class="w-[1ch] shrink-0 text-danger">{breakpoints.has(row.address) ? "●" : ""}</span>
         <span class="{muted} shrink-0">{hex(row.address, 8)}</span>
-        <span class="{muted} shrink-0">{row.instruction.word}</span>
-        <span class="w-[8ch] shrink-0">{row.instruction.name}</span>
+        <span class="w-[8ch] shrink-0 {row.instruction.name === 'empty' ? muted : ''}">{row.instruction.name}</span>
         {#each row.instruction.operands as [key, value] (key)}
           <span class="shrink-0"><span class={muted}>{key}=</span>{value}</span>
         {/each}

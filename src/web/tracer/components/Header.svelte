@@ -1,15 +1,21 @@
 <script lang="ts">
+  import PageTitle from "../../components/PageTitle.svelte";
   import { button, input, muted } from "../../lib/styles";
+  import Dropdown, { type DropdownGroup } from "../../components/Dropdown.svelte";
   import Prompt from "../../components/Prompt.svelte";
   import ThemeToggle from "../../components/ThemeToggle.svelte";
+  import { benchmarks } from "../../benchmarks/run";
+  import { tests } from "../../tests/run";
 
   type Props = {
     loaded: boolean;
     running: boolean;
     status: string;
     fileName: string;
+    kind: string;
     info: [key: string, value: string][];
     onopen: (file: File) => void;
+    onopenurl: (url: string) => void;
     onstep: () => void;
     onover: () => void;
     onout: () => void;
@@ -18,12 +24,38 @@
     onreset: () => void;
     onbreak: (address: string) => void;
   };
-  let { loaded, running, status, fileName, info, onopen, onstep, onover, onout, ontest, onrun, onreset, onbreak }: Props =
-    $props();
+  let {
+    loaded,
+    running,
+    status,
+    fileName,
+    kind,
+    info,
+    onopen,
+    onopenurl,
+    onstep,
+    onover,
+    onout,
+    ontest,
+    onrun,
+    onreset,
+    onbreak,
+  }: Props = $props();
 
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
   let fileInput: HTMLInputElement;
   let breakpoint = $state("");
+  const loadGroups: DropdownGroup[] = [
+    { items: [{ label: "local elf…", action: () => fileInput.click() }] },
+    {
+      label: "benchmarks",
+      items: benchmarks.map((bench) => ({ label: bench.name, action: () => onopenurl(bench.url) })),
+    },
+    ...Array.from(Map.groupBy(tests, (test) => test.suite)).map(([suite, files]) => ({
+      label: suite,
+      items: files.map((test) => ({ label: test.name, action: () => onopenurl(test.url) })),
+    })),
+  ];
 
   function open(event: Event) {
     const file = (event.currentTarget as HTMLInputElement).files?.[0];
@@ -67,30 +99,45 @@
   class="sticky top-0 z-10 grid grid-cols-2 items-center gap-x-4 gap-y-4 border-b border-line bg-bg px-4 py-3 lg:grid-cols-[1fr_auto_1fr]"
 >
   <div class="flex items-center gap-3">
-    <h1 class="font-bold text-accent"><a class="{muted} hover:text-accent" href="./" title="Home">~/</a>elf-tracer</h1>
-    <label
-      class="{button} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
-      title="Open an ELF file ({mod}O)"
-    >
-      open elf
-      <input type="file" class="sr-only" bind:this={fileInput} onchange={open} />
-    </label>
+    <PageTitle title="elf-tracer" />
+    <Dropdown
+      label="load"
+      search
+      title="Load a local ELF ({mod}O) or a bundled test or benchmark"
+      groups={loadGroups}
+    />
+    <input type="file" class="hidden" bind:this={fileInput} onchange={open} />
   </div>
 
-  <div class="order-3 col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2 lg:order-2 lg:col-span-1 lg:justify-center">
-    <button class={button} onclick={onstep} disabled={!loaded} title="Execute one instruction (Enter)">
-      step
-    </button>
-    <button class={button} onclick={onover} disabled={!loaded} title="Step, running any call to its return (Shift+Enter)">
+  <div
+    class="order-3 col-span-2 flex flex-wrap items-center gap-x-3 gap-y-2 lg:order-2 lg:col-span-1 lg:justify-center"
+  >
+    <button class={button} onclick={onstep} disabled={!loaded} title="Execute one instruction (Enter)"> step </button>
+    <button
+      class={button}
+      onclick={onover}
+      disabled={!loaded}
+      title="Step, running any call to its return (Shift+Enter)"
+    >
       over
     </button>
-    <button class={button} onclick={onout} disabled={!loaded} title="Run until the current function returns ({mod}Shift+Enter)">
+    <button
+      class={button}
+      onclick={onout}
+      disabled={!loaded}
+      title="Run until the current function returns ({mod}Shift+Enter)"
+    >
       out
     </button>
     {#if ontest}
       <button class={button} onclick={ontest} title="Run to the end of the current test case (T)">test</button>
     {/if}
-    <button class="{button} min-w-16 bg-accent text-bg hover:opacity-80" onclick={onrun} disabled={!loaded} title="{running ? 'Pause' : 'Run'} ({mod}Enter)">
+    <button
+      class="{button} min-w-16 bg-accent text-bg hover:opacity-80"
+      onclick={onrun}
+      disabled={!loaded}
+      title="{running ? 'Pause' : 'Run'} ({mod}Enter)"
+    >
       {running ? "pause" : "run"}
     </button>
     <button class={button} onclick={onreset} disabled={!loaded} title="Reload the program from the start (R)">
@@ -113,10 +160,10 @@
 
   <!-- Second row spans the grid: the status is centred on the page itself, so the pc and its symbol get the room either side -->
   <div
-    class="relative order-4 col-span-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 h-6 lg:col-span-3 lg:flex-nowrap"
+    class="relative order-4 col-span-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 min-h-6 lg:col-span-3 lg:flex-nowrap"
   >
     <span class="w-full truncate lg:w-auto lg:max-w-[calc(50%-9rem)]">
-      {#if loaded}<span class={muted}>{ontest ? 'test=' : 'file='}</span>{fileName}{/if}
+      {#if loaded}<span class={muted}>{kind}=</span>{fileName}{/if}
     </span>
 
     <Prompt text={status} class="w-full lg:absolute lg:left-1/2 lg:w-auto lg:-translate-x-1/2" />

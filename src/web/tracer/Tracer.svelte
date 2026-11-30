@@ -12,6 +12,11 @@
   // tracer.html?elf=<url> opens that ELF straight away
   const elfUrl = new URLSearchParams(location.search).get("elf");
   if (elfUrl) session.openUrl(elfUrl);
+
+  // Keep ?elf= in the address bar in step with what's loaded, so the page can be shared
+  function setElfParam(url?: string) {
+    history.replaceState(null, "", url === undefined ? location.pathname : `?${new URLSearchParams({ elf: url })}`);
+  }
   const view = $derived(session.view);
 </script>
 
@@ -21,7 +26,15 @@
   status={session.status}
   fileName={session.fileName}
   info={view ? [...view.info, ["breakpoints", String(session.breakpoints.size)]] : []}
-  onopen={session.openFile}
+  kind={session.kind}
+  onopen={(file) => {
+    session.openFile(file);
+    setElfParam(); // a local file can't be linked to
+  }}
+  onopenurl={(url) => {
+    session.openUrl(url);
+    setElfParam(url);
+  }}
   onstep={session.step}
   onover={session.stepOver}
   onout={session.stepOut}
@@ -34,7 +47,7 @@
 <main class="p-4 xl:min-h-0 xl:flex-1">
   {#if view}
     <div
-      class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:h-full xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:grid-rows-[minmax(0,1fr)]"
+      class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] xl:h-full xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:grid-rows-[minmax(0,1fr)]"
     >
       <Disassembly
         rows={view.rows}
@@ -46,7 +59,12 @@
         ontoggle={session.toggleBreakpoint}
       />
 
-      <MemoryView lines={view.memory} address={session.memoryAddress} onaddress={session.showMemory} />
+      <MemoryView
+        lines={view.memory}
+        anchor={view.memoryAnchor}
+        address={session.memoryAddress}
+        onaddress={session.showMemory}
+      />
 
       <div class="flex flex-col gap-4 xl:min-h-0 xl:overflow-y-auto">
         <Registers items={view.registers} />
@@ -58,7 +76,7 @@
     <div class="{panel} mx-auto mt-16 max-w-xl p-6">
       <p class="text-accent">no program loaded...</p>
       <p class="mt-2">
-        <span class={muted}>&gt;</span> open a RISC-V ELF to step through it, e.g. test/riscv/rv64ui/rv64ui-p-add
+        <span class={muted}>&gt;</span> open a RISC-V ELF to step through it
       </p>
     </div>
   {/if}

@@ -27,6 +27,8 @@ export function disassemble(hart: Hart, address: number): Disassembled {
   } catch {
     return { word: "--------", name: "", operands: [] };
   }
+  // All zeros is architecturally illegal, but in practice it's untouched memory (padding, .bss), not bad code
+  if (raw === 0) return { word: "00000000", name: "empty", operands: [] };
 
   try {
     const decoded = hart.decodeInstruction(raw);
