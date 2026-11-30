@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { button, input, muted } from "../../shared/styles";
-  import Prompt from "../../shared/Prompt.svelte";
-  import ThemeToggle from "../../shared/ThemeToggle.svelte";
+  import { button, input, muted } from "../../lib/styles";
+  import Prompt from "../../components/Prompt.svelte";
+  import ThemeToggle from "../../components/ThemeToggle.svelte";
 
   type Props = {
     loaded: boolean;

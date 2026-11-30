@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { chevron, heading, muted, panel, summary } from "../../shared/styles";
+  import { chevron, heading, muted, panel, summary } from "../../lib/styles";
   import { tracerHref, type Result, type TestFile } from "../run";
 
   let { failures }: { failures: { test: TestFile; result: Result }[] } = $props();

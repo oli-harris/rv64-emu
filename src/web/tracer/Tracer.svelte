@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { muted, panel } from "../shared/styles";
+  import { muted, panel } from "../lib/styles";
   import Csrs from "./components/Csrs.svelte";
   import Disassembly from "./components/Disassembly.svelte";
   import Header from "./components/Header.svelte";

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { SvelteMap } from "svelte/reactivity";
-  import { muted, panel } from "../shared/styles";
+  import { panel } from "../lib/styles";
   import Failures from "./components/Failures.svelte";
-  import Header from "./components/Header.svelte";
+  import RunHeader from "../components/RunHeader.svelte";
   import Suite from "./components/Suite.svelte";
   import { passedCount, runTest, tests, unsupportedEnvs, type Result } from "./run";
 
@@ -15,7 +15,7 @@
     tests.flatMap((test) => {
       const result = results.get(test.name);
       return result && !result.passed ? [{ test, result }] : [];
-    }),
+    })
   );
   // Emulation time only, so pacing the run to the frame rate does not inflate it
   const elapsed = $derived([...results.values()].reduce((total, result) => total + result.ms, 0));
@@ -43,7 +43,8 @@
   }
 </script>
 
-<Header
+<RunHeader
+  title="compliance"
   {status}
   {running}
   hasRun={results.size > 0}
@@ -55,7 +56,6 @@
   {#if tests.length === 0}
     <div class="{panel} p-6">
       <p class="text-accent">no tests found...</p>
-      <p class="mt-2"><span class={muted}>&gt;</span> run scripts/build_tests.sh to populate test/riscv/</p>
     </div>
   {/if}
 

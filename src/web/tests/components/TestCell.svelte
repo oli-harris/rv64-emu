@@ -1,6 +1,6 @@
 <script lang="ts">
   import { scale } from "svelte/transition";
-  import { muted } from "../../shared/styles";
+  import { muted } from "../../lib/styles";
   import { tracerHref, type Result, type TestFile } from "../run";
 
   type Props = {

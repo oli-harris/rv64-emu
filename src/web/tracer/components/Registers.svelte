@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { changed, heading, muted, panel } from "../../shared/styles";
+  import { changed, heading, muted, panel } from "../../lib/styles";
   import type { Value } from "../lib/types";
 
   let { items }: { items: Value[] } = $props();

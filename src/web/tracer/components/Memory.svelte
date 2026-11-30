@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { changed, heading, input, muted, panel, scroller } from "../../shared/styles";
+  import { changed, heading, input, muted, panel, scroller } from "../../lib/styles";
   import type { MemoryLine } from "../lib/types";
 
   type Props = { lines: MemoryLine[]; address: string; onaddress: (address: string) => void };

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { hex } from "../lib/disassemble";
-  import { heading, input, muted, panel, scroller } from "../../shared/styles";
+  import { heading, input, muted, panel, scroller } from "../../lib/styles";
   import type { Row } from "../lib/types";
 
   type Props = {

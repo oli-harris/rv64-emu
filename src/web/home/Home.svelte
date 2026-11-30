@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Prompt from "../shared/Prompt.svelte";
-  import ThemeToggle from "../shared/ThemeToggle.svelte";
+  import Prompt from "../components/Prompt.svelte";
+  import ThemeToggle from "../components/ThemeToggle.svelte";
   import { runTest, tests, unsupportedEnvs } from "../tests/run";
   import Banner from "./Banner.svelte";
 

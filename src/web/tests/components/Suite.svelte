@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { chevron, heading, innerChevron, muted, panel, summary } from "../../shared/styles";
+  import { chevron, heading, innerChevron, muted, panel, summary } from "../../lib/styles";
   import { passedCount, unsupportedEnvs, type Result, type TestFile } from "../run";
   import TestCell from "./TestCell.svelte";
 
