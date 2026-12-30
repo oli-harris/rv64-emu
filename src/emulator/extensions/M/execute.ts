@@ -93,7 +93,7 @@ export function execute(decodedInstruction: DecodedM, hart: Hart): void {
       const val2 = hart.register.getLower32(rs2);
 
       const result = val1 * val2;
-      hart.register.setLower32(rd, result);
+      hart.register.setLower32Signed(rd, result);
       break;
     }
     case M.DIVW: {

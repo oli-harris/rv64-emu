@@ -363,7 +363,7 @@ export function execute(decodedInstruction: DecodedRV64i, hart: Hart): void {
       const targetAddress = addressSum(baseAddress, offset);
       const value = hart.memory.loadU32(targetAddress);
 
-      hart.register.set(rd, value);
+      hart.register.set(rd, BigInt(value));
       break;
     }
     case RV64i.LD: {

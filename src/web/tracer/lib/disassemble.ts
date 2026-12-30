@@ -42,7 +42,7 @@ function operandKeys(raw: number): ("rd" | "rs1" | "rs2" | "imm")[] {
 export function disassemble(hart: Hart, address: number): Disassembled {
   let raw: number;
   try {
-    raw = Number(hart.memory.loadU32(address));
+    raw = hart.memory.loadU32(address);
   } catch {
     return { word: "--------", name: "", operands: [] };
   }

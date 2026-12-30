@@ -12,6 +12,7 @@ import {
   CSR_COUNT,
   Mode,
   MSTATUS_MIE,
+  MSTATUS_MIE_MASK,
   MSTATUS_MPIE,
   MSTATUS_MPIE_MASK,
   MSTATUS_MPP,
@@ -38,8 +39,11 @@ export default class Hart {
   }
 
   fetchInstruction() {
-    const instruction = Number(this.memory.load32(this.programCounter));
-    return instruction;
+    try {
+      return this.memory.load32(this.programCounter);
+    } catch {
+      throw new Trap(Cause.InstructionAccessFault, BigInt(this.programCounter));
+    }
   }
 
   decodeInstruction(instruction: number): DecodedInstruction {
@@ -50,7 +54,7 @@ export default class Hart {
         return decoded;
       }
     }
-    throw new Trap(Cause.IllegalInstruction, BigInt(instruction));
+    throw new Trap(Cause.IllegalInstruction, BigInt.asUintN(32, BigInt(instruction)));
   }
 
   executeInstruction(decodedInstruction: DecodedInstruction) {
@@ -91,7 +95,7 @@ export default class Hart {
 
     let mstatus = mstatusOld;
     mstatus = (mstatus & ~MSTATUS_MPIE_MASK) | (mie << MSTATUS_MPIE); // Set MPIE to MIE
-    mstatus &= ~MSTATUS_MIE; // Clear MIE
+    mstatus &= ~MSTATUS_MIE_MASK; // Clear MIE
     mstatus = (mstatus & ~MSTATUS_MPP_MASK) | (BigInt(this.mode) << MSTATUS_MPP); // Set MPP to current mode
 
     this.csr[CSR.MSTATUS] = mstatus; // Write back to mstatus

@@ -24,7 +24,7 @@ export const MSTATUS_MPP_WIDTH = 2n;
 
 export const MSTATUS_MIE_MASK = 1n << MSTATUS_MIE;
 export const MSTATUS_MPIE_MASK = 1n << MSTATUS_MPIE;
-export const MSTATUS_MPP_MASK = MSTATUS_MPP_WIDTH << MSTATUS_MPP;
+export const MSTATUS_MPP_MASK = ((1n << MSTATUS_MPP_WIDTH) - 1n) << MSTATUS_MPP;
 
 export const OPCode = {
   LUI: 0b01_101_11,
