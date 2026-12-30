@@ -1,11 +1,11 @@
 import loadElf from "@/loader/loadElf";
-import { createHart, runUntilToHost, toHostAddress } from "@/run";
+import { createHart, hostAddresses, runUntilToHost } from "@/run";
 
 export function testElf(buffer: ArrayBuffer) {
   const elf = loadElf(buffer);
-  const tohost = toHostAddress(elf);
+  const host = hostAddresses(elf);
   const hart = createHart(elf);
-  const result = runUntilToHost(hart, tohost);
+  const result = runUntilToHost(hart, host);
 
   return result;
 }

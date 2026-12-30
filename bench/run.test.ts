@@ -7,8 +7,8 @@ const read = (path: string) => {
   return file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
 };
 
-it("repeats a benchmark until it has enough runs and enough timed milliseconds", () => {
-  const result = benchmarkElf(read("bench/riscv/rv64im/towers.riscv"), defaultConfig);
+it.each(["towers", "dhrystone"])("repeats %s until it has enough runs and enough timed milliseconds", (name) => {
+  const result = benchmarkElf(read(`bench/riscv/rv64im/${name}.riscv`), defaultConfig);
 
   expect(result.completed, result.message).toBe(true);
   expect(result.repeats.length).toBeGreaterThanOrEqual(defaultConfig.minRepeats);

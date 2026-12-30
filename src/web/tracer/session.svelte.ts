@@ -2,6 +2,7 @@ import { CSR, Mode } from "@/emulator/constants";
 import Hart from "@/emulator/hart";
 import Memory from "@/emulator/memory";
 import loadElf, { type ELF } from "@/loader/loadElf";
+import { hostAddresses, pollHost, type HostAddresses } from "@/run";
 import { describeTestResult } from "@test/test";
 import { ABI, callDepthChange, disassemble, hex } from "./lib/disassemble";
 import { sortSymbols, symbolize, type SymbolEntry } from "./lib/symbols";
@@ -48,7 +49,7 @@ export class TracerSession {
   private elf: ELF | undefined;
   private hart: Hart | undefined;
   private labels = new Map<number, string>(); // address -> symbol
-  private toHost: number | undefined;
+  private host: HostAddresses | undefined;
   private steps = 0;
   // Step over / out: calls entered minus returns taken since it began, and what to report when that goes negative
   private tracking: { depth: number; done: string } | undefined;
@@ -192,8 +193,8 @@ export class TracerSession {
         }
       }
 
-      if (this.toHost !== undefined) {
-        const value = hart.memory.loadU64(this.toHost);
+      if (this.host !== undefined) {
+        const value = pollHost(hart, this.host);
         if (value !== 0n) {
           if (!this.isTest) this.status = `Halted: tohost = 0x${hex(value, 1)}`;
           else this.status = value === 1n ? "Passed all tests" : describeTestResult(value);
@@ -297,10 +298,9 @@ export class TracerSession {
     this.symbols = sortSymbols(elf.symbols);
     this.labels = new Map(this.symbols.map(({ address, name }) => [address, name]));
 
-    const toHostSymbol = elf.symbols.get("tohost");
-    this.toHost = toHostSymbol === undefined ? undefined : Number(toHostSymbol);
+    this.host = elf.symbols.has("tohost") && elf.symbols.has("fromhost") ? hostAddresses(elf) : undefined;
     // riscv-tests all link the same pass / fail / tohost harness
-    this.isTest = this.toHost !== undefined && elf.symbols.has("pass") && elf.symbols.has("fail");
+    this.isTest = this.host !== undefined && elf.symbols.has("pass") && elf.symbols.has("fail");
 
     this.breakpoints = new Set();
     this.disassemblyAddress = "pc";

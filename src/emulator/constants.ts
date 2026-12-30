@@ -11,6 +11,8 @@ export const CSR = {
   MEPC: 0x341,
   MCAUSE: 0x342,
   MTVAL: 0x343,
+  MCYCLE: 0xb00,
+  MINSTRET: 0xb02,
 } as const;
 
 export const CSR_COUNT = 1 << 12;
@@ -40,3 +42,5 @@ export const OPCode = {
   SYSTEM: 0b11_100_11,
 } as const;
 export type OPCode = (typeof OPCode)[keyof typeof OPCode];
+
+export const SYS_WRITE = 64n;

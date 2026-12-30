@@ -1,10 +1,14 @@
 import type { DecodedZicsr } from "./decode";
+import { CSR } from "@/emulator/constants";
 import type Hart from "@/emulator/hart";
 import { unhandledInstruction } from "@/emulator/extensions/extension";
 import { Zicsr } from "./instructions";
 
 // Current implementation runs at M-Mode, so no privilege checks are performed.
 export function execute(decodedInstruction: DecodedZicsr, hart: Hart): void {
+  // shortcut: counters are only updated when a CSR is accessed; writes are lost
+  hart.csr[CSR.MCYCLE] = hart.csr[CSR.MINSTRET] = BigInt(hart.instructionCount);
+
   switch (decodedInstruction.instruction) {
     case Zicsr.CSRRW: {
       const { rd, rs1, imm } = decodedInstruction;

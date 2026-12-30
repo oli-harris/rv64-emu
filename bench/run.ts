@@ -1,5 +1,5 @@
 import loadElf from "@/loader/loadElf";
-import { createHart, runUntilToHost, toHostAddress } from "@/run";
+import { createHart, hostAddresses, runUntilToHost } from "@/run";
 
 export type BenchmarkConfig = {
   memorySize: number;
@@ -25,14 +25,14 @@ export const defaultConfig: BenchmarkConfig = {
   warmups: 3,
   minRepeats: 5,
   maxRepeats: 1000,
-  minTotalMs: 250,
+  minTotalMs: 1000,
   batchCycles: 64,
   maxBatches: 1_500_000,
 };
 
 export function benchmarkElf(buffer: ArrayBuffer, config = defaultConfig): BenchmarkResult {
   const elf = loadElf(buffer);
-  const tohost = toHostAddress(elf);
+  const host = hostAddresses(elf);
   const result: BenchmarkResult = { completed: false, init_ms: 0, repeats: [], total_ms: 0, steps: 0 };
 
   try {
@@ -45,7 +45,7 @@ export function benchmarkElf(buffer: ArrayBuffer, config = defaultConfig): Bench
       const t0 = performance.now();
       const hart = createHart(elf, config.memorySize);
       const t1 = performance.now();
-      const runToHost = runUntilToHost(hart, tohost, config.batchCycles, config.maxBatches);
+      const runToHost = runUntilToHost(hart, host, config.batchCycles, config.maxBatches);
       const t2 = performance.now();
 
       if (runToHost !== 1n) {
