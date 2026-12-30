@@ -1,11 +1,12 @@
-import type { DecodedInstruction } from "../../decoded";
-import { Encoding } from "../../encoding";
+import { decodeAs } from "../../decoding";
 import { Privileged } from "./instructions";
 
-export function decode(rawInstruction: number): DecodedInstruction | null {
+export function decode(rawInstruction: number) {
   if (rawInstruction === 0x30200073) {
-    return Encoding.I(Privileged.mret, rawInstruction);
+    return decodeAs.I(Privileged.mret, rawInstruction);
   }
 
   return null;
 }
+
+export type DecodedPrivileged = NonNullable<ReturnType<typeof decode>>;

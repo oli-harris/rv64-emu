@@ -1,4 +1,5 @@
-import type { I, R } from "../../../emulator/decoded";
+import { OPCode } from "../../../emulator/constants";
+import { opcode, type DecodedInstruction, type Operands } from "../../../emulator/decoding";
 import { nameOfInstruction } from "../../../emulator/extensions/extension";
 import { RV64i } from "../../../emulator/extensions/rv64i/instructions";
 import type Hart from "../../../emulator/hart";
@@ -19,6 +20,24 @@ export function hex(value: number | bigint, digits: number): string {
   return value.toString(16).padStart(digits, "0");
 }
 
+// Decoded operands are 0 when unused, which looks the same as x0, so the format has to come from the opcode
+function operandKeys(raw: number): ("rd" | "rs1" | "rs2" | "imm")[] {
+  switch (opcode(raw)) {
+    case OPCode.OP:
+    case OPCode.OP_32:
+      return ["rd", "rs1", "rs2"];
+    case OPCode.STORE:
+    case OPCode.BRANCH:
+      return ["rs1", "rs2", "imm"];
+    case OPCode.LUI:
+    case OPCode.AUIPC:
+    case OPCode.JAL:
+      return ["rd", "imm"];
+    default:
+      return ["rd", "rs1", "imm"];
+  }
+}
+
 // The raw word, mnemonic and decoded fields as the emulator sees them
 export function disassemble(hart: Hart, address: number): Disassembled {
   let raw: number;
@@ -31,16 +50,15 @@ export function disassemble(hart: Hart, address: number): Disassembled {
   if (raw === 0) return { word: "00000000", name: "empty", operands: [] };
 
   try {
-    const decoded = hart.decodeInstruction(raw);
-    const operands: Disassembled["operands"] = [];
-    for (const key of ["rd", "rs1", "rs2"] as const) {
-      if (key in decoded) operands.push([key, ABI[(decoded as R)[key]]]);
-    }
-    if ("imm" in decoded) operands.push(["imm", String(decoded.imm)]);
+    const decoded = hart.decodeInstruction(raw) as DecodedInstruction & Operands;
+    const operands = operandKeys(raw).map((key): [string, string] => [
+      key,
+      key === "imm" ? String(decoded.imm) : ABI[decoded[key]],
+    ]);
 
     // Instruction numbers are only unique within an extension
     const jumps = decoded.extension?.instruction === RV64i && PC_RELATIVE.includes(decoded.instruction);
-    const target = jumps ? address + (decoded as I).imm : undefined;
+    const target = jumps ? address + decoded.imm : undefined;
 
     return { word: hex(raw, 8), name: nameOfInstruction(decoded), operands, target };
   } catch {
@@ -52,11 +70,11 @@ export function disassemble(hart: Hart, address: number): Disassembled {
 // shortcut: recognises only the standard jal/jalr link-register idioms, so hand-written returns through other registers are missed
 export function callDepthChange(hart: Hart): number {
   try {
-    const decoded = hart.decodeInstruction(hart.fetchInstruction());
+    const decoded = hart.decodeInstruction(hart.fetchInstruction()) as DecodedInstruction & Operands;
     if (decoded.extension?.instruction !== RV64i) return 0;
     if (decoded.instruction !== RV64i.JAL && decoded.instruction !== RV64i.JALR) return 0;
 
-    const { rd, rs1 } = decoded as I; // rs1 is absent on JAL
+    const { rd, rs1 } = decoded; // rs1 is unused on JAL
     if (LINK_REGISTERS.includes(rd)) return 1;
     return decoded.instruction === RV64i.JALR && rd === 0 && LINK_REGISTERS.includes(rs1) ? -1 : 0;
   } catch {

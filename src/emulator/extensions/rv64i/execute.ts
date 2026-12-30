@@ -1,6 +1,5 @@
-import type { DecodedInstruction } from "../../decoded";
-import type * as Decoded from "../../decoded";
-import { instructionMisaligned } from "../../encoding";
+import type { DecodedRV64i } from "./decode";
+import { instructionMisaligned } from "../../decoding";
 import type Hart from "../../hart";
 import { Cause, Trap } from "../../trap";
 import { unhandledInstruction } from "../extension";
@@ -22,23 +21,23 @@ function addressSum(address: bigint, offset: number): number {
   return Number(BigInt.asUintN(64, address + BigInt(offset)));
 }
 
-export function execute(decodedInstruction: DecodedInstruction, hart: Hart): void {
+export function execute(decodedInstruction: DecodedRV64i, hart: Hart): void {
   switch (decodedInstruction.instruction) {
     case RV64i.LUI: {
-      const { rd, imm } = decodedInstruction as Decoded.U;
+      const { rd, imm } = decodedInstruction;
 
       hart.register.set(rd, BigInt(imm));
       break;
     }
     case RV64i.AUIPC: {
-      const { rd, imm } = decodedInstruction as Decoded.U;
+      const { rd, imm } = decodedInstruction;
 
       const result = BigInt(hart.programCounter) + BigInt(imm);
       hart.register.set(rd, result);
       break;
     }
     case RV64i.JAL: {
-      const { rd, imm: offset } = decodedInstruction as Decoded.J;
+      const { rd, imm: offset } = decodedInstruction;
 
       const targetAddress = hart.programCounter + offset;
       if (instructionMisaligned(targetAddress)) throw new Trap(Cause.InstructionMisaligned, BigInt(targetAddress));
@@ -50,7 +49,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.JALR: {
-      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm: offset } = decodedInstruction;
       const baseAddress = hart.register.get(rs1);
       const targetAddress = Number(BigInt.asUintN(64, baseAddress + BigInt(offset)) & ~1n);
       if (instructionMisaligned(targetAddress)) throw new Trap(Cause.InstructionMisaligned, BigInt(targetAddress));
@@ -62,7 +61,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.BEQ: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const { rs1, rs2, imm } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -70,7 +69,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.BNE: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const { rs1, rs2, imm } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -78,7 +77,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.BLT: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const { rs1, rs2, imm } = decodedInstruction;
       const val1 = hart.register.getSigned(rs1);
       const val2 = hart.register.getSigned(rs2);
 
@@ -86,7 +85,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.BGE: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const { rs1, rs2, imm } = decodedInstruction;
       const val1 = hart.register.getSigned(rs1);
       const val2 = hart.register.getSigned(rs2);
 
@@ -94,7 +93,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.BLTU: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const { rs1, rs2, imm } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -102,7 +101,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.BGEU: {
-      const { rs1, rs2, imm } = decodedInstruction as Decoded.B;
+      const { rs1, rs2, imm } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -110,7 +109,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.LB: {
-      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -120,7 +119,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.LH: {
-      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -130,7 +129,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.LW: {
-      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -140,7 +139,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.LBU: {
-      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -150,7 +149,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.LHU: {
-      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -160,7 +159,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SB: {
-      const { rs1, rs2, imm: offset } = decodedInstruction as Decoded.S;
+      const { rs1, rs2, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -170,7 +169,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SH: {
-      const { rs1, rs2, imm: offset } = decodedInstruction as Decoded.S;
+      const { rs1, rs2, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -180,7 +179,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SW: {
-      const { rs1, rs2, imm: offset } = decodedInstruction as Decoded.S;
+      const { rs1, rs2, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -190,7 +189,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.ADDI: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = BigInt(imm);
 
@@ -199,7 +198,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SLTI: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
       const val1 = hart.register.getSigned(rs1);
       const val2 = BigInt(imm);
 
@@ -208,7 +207,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SLTIU: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = BigInt.asUintN(64, BigInt(imm));
 
@@ -217,7 +216,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.XORI: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = BigInt(imm);
 
@@ -226,7 +225,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.ORI: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = BigInt(imm);
 
@@ -235,7 +234,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.ANDI: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = BigInt(imm);
 
@@ -244,7 +243,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.ADD: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -253,7 +252,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SUB: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -262,7 +261,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SLL: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2) & SHAMT_MASK;
 
@@ -271,7 +270,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SLT: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getSigned(rs1);
       const val2 = hart.register.getSigned(rs2);
 
@@ -280,7 +279,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SLTU: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -289,7 +288,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.XOR: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -298,7 +297,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SRL: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2) & SHAMT_MASK;
 
@@ -307,7 +306,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SRA: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getSigned(rs1);
       const val2 = hart.register.get(rs2) & SHAMT_MASK;
 
@@ -316,7 +315,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.OR: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
 
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
@@ -325,7 +324,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.AND: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -356,7 +355,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
     // case RV64i.EBREAK:
 
     case RV64i.LWU: {
-      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -366,7 +365,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.LD: {
-      const { rd, rs1, imm: offset } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -376,7 +375,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SD: {
-      const { rs1, rs2, imm: offset } = decodedInstruction as Decoded.S;
+      const { rs1, rs2, imm: offset } = decodedInstruction;
 
       const baseAddress = hart.register.get(rs1);
       const targetAddress = addressSum(baseAddress, offset);
@@ -386,7 +385,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SLLI: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
 
       const shamt = BigInt(imm) & SHAMT_MASK;
       const val = hart.register.get(rs1);
@@ -396,7 +395,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SRLI: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
 
       const shamt = BigInt(imm) & SHAMT_MASK;
       const val = hart.register.get(rs1);
@@ -406,7 +405,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SRAI: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
 
       const shamt = BigInt(imm) & SHAMT_MASK;
       const val = hart.register.getSigned(rs1);
@@ -416,7 +415,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.ADDIW: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
 
       const val1 = hart.register.getLower32(rs1);
       const val2 = BigInt(imm);
@@ -426,7 +425,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SLLIW: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
 
       const shamt = BigInt(imm) & SHAMTW_MASK;
       const val = hart.register.getLower32(rs1);
@@ -436,7 +435,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SRLIW: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
 
       const shamt = BigInt(imm) & SHAMTW_MASK;
       const val = hart.register.getLower32(rs1);
@@ -446,7 +445,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SRAIW: {
-      const { rd, rs1, imm } = decodedInstruction as Decoded.I;
+      const { rd, rs1, imm } = decodedInstruction;
 
       const shamt = BigInt(imm) & SHAMTW_MASK;
       const val = hart.register.getLower32Signed(rs1);
@@ -456,7 +455,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.ADDW: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32(rs1);
       const val2 = hart.register.getLower32(rs2);
 
@@ -465,7 +464,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SUBW: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32(rs1);
       const val2 = hart.register.getLower32(rs2);
 
@@ -474,7 +473,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SLLW: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32(rs1);
       const val2 = hart.register.getLower32(rs2) & SHAMTW_MASK;
 
@@ -483,7 +482,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SRLW: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32(rs1);
       const val2 = hart.register.getLower32(rs2) & SHAMTW_MASK;
 
@@ -492,7 +491,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case RV64i.SRAW: {
-      const { rd, rs1, rs2 } = decodedInstruction as Decoded.R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32Signed(rs1);
       const val2 = hart.register.getLower32(rs2) & SHAMTW_MASK;
 

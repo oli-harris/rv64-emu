@@ -1,4 +1,4 @@
-import type { DecodedInstruction, R } from "../../decoded";
+import type { DecodedM } from "./decode";
 import type Hart from "../../hart";
 import { unhandledInstruction } from "../extension";
 import { M } from "./instruction";
@@ -13,10 +13,10 @@ function rem(val1: bigint, val2: bigint): bigint {
   return val1 % val2;
 }
 
-export function execute(decodedInstruction: DecodedInstruction, hart: Hart): void {
+export function execute(decodedInstruction: DecodedM, hart: Hart): void {
   switch (decodedInstruction.instruction) {
     case M.MUL: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -25,7 +25,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.MULH: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getSigned(rs1);
       const val2 = hart.register.getSigned(rs2);
 
@@ -34,7 +34,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.MULHSU: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getSigned(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -43,7 +43,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.MULHU: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -52,7 +52,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.DIV: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getSigned(rs1);
       const val2 = hart.register.getSigned(rs2);
 
@@ -61,7 +61,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.DIVU: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -70,7 +70,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.REM: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getSigned(rs1);
       const val2 = hart.register.getSigned(rs2);
 
@@ -79,7 +79,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.REMU: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.get(rs1);
       const val2 = hart.register.get(rs2);
 
@@ -88,7 +88,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.MULW: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32(rs1);
       const val2 = hart.register.getLower32(rs2);
 
@@ -97,7 +97,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.DIVW: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32Signed(rs1);
       const val2 = hart.register.getLower32Signed(rs2);
 
@@ -106,7 +106,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.DIVUW: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32(rs1);
       const val2 = hart.register.getLower32(rs2);
 
@@ -115,7 +115,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.REMW: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32Signed(rs1);
       const val2 = hart.register.getLower32Signed(rs2);
 
@@ -124,7 +124,7 @@ export function execute(decodedInstruction: DecodedInstruction, hart: Hart): voi
       break;
     }
     case M.REMUW: {
-      const { rd, rs1, rs2 } = decodedInstruction as R;
+      const { rd, rs1, rs2 } = decodedInstruction;
       const val1 = hart.register.getLower32(rs1);
       const val2 = hart.register.getLower32(rs2);
 

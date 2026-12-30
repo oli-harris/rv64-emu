@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bits, Encoding, signedBits } from "./encoding";
+import { bits, decodeAs, signedBits } from "./decoding";
 import { RV64i } from "./extensions/rv64i/instructions";
 
 type NamedTestInstruction = {
@@ -12,7 +12,7 @@ type NamedTestInstruction = {
   imm: number | undefined;
 };
 
-const testCases: Record<keyof typeof Encoding, NamedTestInstruction[]> = {
+const testCases: Record<keyof typeof decodeAs, NamedTestInstruction[]> = {
   R: [
     {
       name: "add 3, 1, 2",
@@ -173,12 +173,13 @@ describe("Helper functions", () => {
 
 describe.each(Object.entries(testCases))("%s-type", (type, cases) => {
   it.each(cases)("$name", (testInstruction) => {
-    const decoded = Encoding[type as keyof typeof Encoding](
+    const decoded = decodeAs[type as keyof typeof decodeAs](
       testInstruction.instruction,
       testInstruction.rawInstruction
     );
 
     const { instruction, rd, rs1, rs2, imm } = testInstruction;
-    expect(decoded).toEqual({ instruction, rd, rs1, rs2, imm });
+    expect(decoded).toEqual({ instruction, rd: rd ?? 0, rs1: rs1 ?? 0, rs2: rs2 ?? 0, imm: imm ?? 0 });
+    expect(Object.keys(decoded)).toEqual(["instruction", "rd", "rs1", "rs2", "imm", "extension"]);
   });
 });

@@ -1,3 +1,4 @@
+import type { DecodedPrivileged } from "./decode";
 import {
   CSR,
   Mode,
@@ -8,12 +9,11 @@ import {
   MSTATUS_MPP,
   MSTATUS_MPP_MASK,
 } from "../../constants";
-import type { DecodedInstruction } from "../../decoded";
 import type Hart from "../../hart";
 import { unhandledInstruction } from "../extension";
 import { Privileged } from "./instructions";
 
-export function execute(decodedInstruction: DecodedInstruction, hart: Hart): void {
+export function execute(decodedInstruction: DecodedPrivileged, hart: Hart): void {
   if (decodedInstruction.instruction === Privileged.mret) {
     const mstatusOld = hart.csr[CSR.MSTATUS]; // Read the current mstatus
     const mpie = (mstatusOld >> MSTATUS_MPIE) & 1n;
