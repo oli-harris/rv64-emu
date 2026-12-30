@@ -11,6 +11,7 @@
     "bench": "node -e \"import('vite').then((vite) => vite.runnerImport(process.cwd() + '/bench/benchmark.ts', { configFile: false, resolve: { alias: { '@': process.cwd() + '/src' } } }))\"",
     "testinst": "sh scripts/testinst.sh",
     "testsuite": "sh scripts/testsuite.sh",
+    "check": "eslint . && prettier --check . && tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
