@@ -7,7 +7,16 @@ import M from "./extensions/M";
 import type Memory from "./memory";
 import Register from "./register";
 import { Cause, Trap } from "./trap";
-import { CSR, Mode, MSTATUS_MIE, MSTATUS_MPIE, MSTATUS_MPIE_MASK, MSTATUS_MPP, MSTATUS_MPP_MASK } from "./constants";
+import {
+  CSR,
+  CSR_COUNT,
+  Mode,
+  MSTATUS_MIE,
+  MSTATUS_MPIE,
+  MSTATUS_MPIE_MASK,
+  MSTATUS_MPP,
+  MSTATUS_MPP_MASK,
+} from "./constants";
 
 export default class Hart {
   memory: Memory;
@@ -22,7 +31,7 @@ export default class Hart {
   constructor(memory: Memory, entry: number = 0) {
     this.memory = memory;
     this.register = new Register(32);
-    this.csr = new BigUint64Array(4096);
+    this.csr = new BigUint64Array(CSR_COUNT);
     this.programCounter = entry;
     this.nextProgramCounter = entry;
     this.mode = Mode.Machine;

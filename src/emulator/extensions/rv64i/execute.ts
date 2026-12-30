@@ -4,6 +4,7 @@ import type Hart from "@/emulator/hart";
 import { Cause, Trap } from "@/emulator/trap";
 import { unhandledInstruction } from "@/emulator/extensions/extension";
 import { RV64i } from "./instructions";
+import { Mode } from "@/emulator/constants";
 
 const SHAMT_MASK = 0x3fn; // 6 bits for RV64
 const SHAMTW_MASK = 0x1fn; // 5 bits for RV32
@@ -338,22 +339,23 @@ export function execute(decodedInstruction: DecodedRV64i, hart: Hart): void {
     case RV64i.FENCE_TSO:
       // no-op
       break;
-    // case RV64i.PAUSE:
+    case RV64i.PAUSE:
+      // no-op
+      break;
     case RV64i.ECALL: {
       switch (hart.mode) {
-        case 0:
+        case Mode.User:
           throw new Trap(Cause.EcallU);
-        case 1:
+        case Mode.Supervisor:
           throw new Trap(Cause.EcallS);
-        case 3:
+        case Mode.Machine:
           throw new Trap(Cause.EcallM);
         default:
           throw new Trap(Cause.EcallM);
       }
-      break;
     }
-    // case RV64i.EBREAK:
-
+    case RV64i.EBREAK:
+      throw new Trap(Cause.Breakpoint);
     case RV64i.LWU: {
       const { rd, rs1, imm: offset } = decodedInstruction;
 

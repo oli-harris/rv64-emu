@@ -317,7 +317,7 @@ export class TracerSession {
   openFile = (file: File) => this.open(file.name, file.arrayBuffer());
 
   // For links from other pages, e.g. a test on the compliance page
-  openUrl = (url: string, name = url.split("/").pop() || url) =>
+  openUrl = (url: string, name = url.split("/").findLast((part) => part !== "") ?? url) =>
     this.open(
       name,
       fetch(url).then((response) => {

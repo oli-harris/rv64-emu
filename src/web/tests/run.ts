@@ -38,4 +38,4 @@ export function runTest(buffer: ArrayBuffer): Result {
 export const tracerHref = (test: TestFile) => `./tracer.html?${new URLSearchParams({ elf: test.url })}`;
 
 export const passedCount = (files: TestFile[], results: ReadonlyMap<string, Result>) =>
-  files.filter((test) => results.get(test.name)?.passed).length;
+  files.filter((test) => results.get(test.name)?.passed === true).length;

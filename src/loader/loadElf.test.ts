@@ -280,7 +280,12 @@ describe("loadElf", () => {
     expect(elf.segments).toHaveLength(1);
     expect(elf.segments[0].vaddr).toBe(0x80000000n);
     expect([...new Uint8Array(elf.segments[0].data)]).toEqual(SEGMENT);
-    expect(elf.symbols).toEqual(new Map([["_start", 0x80000000n], ["tohost", 0x80001000n]]));
+    expect(elf.symbols).toEqual(
+      new Map([
+        ["_start", 0x80000000n],
+        ["tohost", 0x80001000n],
+      ])
+    );
   });
 
   it("only loads PT_LOAD segments", () => {

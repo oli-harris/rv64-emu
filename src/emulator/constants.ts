@@ -13,6 +13,8 @@ export const CSR = {
   MTVAL: 0x343,
 } as const;
 
+export const CSR_COUNT = 1 << 12;
+
 export const MSTATUS_MIE = 3n;
 export const MSTATUS_MPIE = 7n;
 export const MSTATUS_MPP = 11n;

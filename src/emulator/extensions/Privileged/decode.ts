@@ -1,8 +1,10 @@
 import { decodeAs } from "@/emulator/decoding";
 import { Privileged } from "./instructions";
 
+const MRET = 0x30200073;
+
 export function decode(rawInstruction: number) {
-  if (rawInstruction === 0x30200073) {
+  if (rawInstruction === MRET) {
     return decodeAs.I(Privileged.mret, rawInstruction);
   }
 

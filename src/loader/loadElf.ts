@@ -209,6 +209,9 @@ export default function loadElf(file: ArrayBuffer): ELF {
   }
 
   const header = parseElfHeader(bytes);
+  if (header.phoff + BigInt(header.phentsize * header.phnum) > bytes.length) {
+    throw new Error(`Program header past end of file`);
+  }
 
   if (header.machine !== EM_RISCV) {
     throw new Error(`Unsupported machine type: ${header.machine}`);

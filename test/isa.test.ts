@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
+import { unsupportedEnvs } from "@/run";
 import { describeTestResult, testElf } from "./test";
 
 const testDir = "test/riscv/";
@@ -15,10 +16,14 @@ for (const suite of testSuites) {
   const elfs = readdirSync(dir);
 
   describe(suite, () => {
-    it.each(elfs)("%s", (name) => {
-      const result = testElf(readElfFile(dir + name));
+    for (const name of elfs) {
+      const env = name.split("-")[1]; // rv64ui-p-add
 
-      expect(result, `${name}: ${describeTestResult(result)}`).toBe(1n);
-    });
+      it.skipIf(unsupportedEnvs.has(env))(name, () => {
+        const result = testElf(readElfFile(dir + name));
+
+        expect(result, `${name}: ${describeTestResult(result)}`).toBe(1n);
+      });
+    }
   });
 }
