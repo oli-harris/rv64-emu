@@ -1,4 +1,4 @@
-import type { Extension } from "../extension";
+import type { Extension } from "@/emulator/extensions/extension";
 import { decode } from "./decode";
 import { execute } from "./execute";
 import { Privileged } from "./instructions";

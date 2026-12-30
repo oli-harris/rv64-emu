@@ -1,4 +1,4 @@
-import { decodeAs } from "../../decoding";
+import { decodeAs } from "@/emulator/decoding";
 import { Privileged } from "./instructions";
 
 export function decode(rawInstruction: number) {

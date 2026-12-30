@@ -1,6 +1,6 @@
 import type { DecodedM } from "./decode";
-import type Hart from "../../hart";
-import { unhandledInstruction } from "../extension";
+import type Hart from "@/emulator/hart";
+import { unhandledInstruction } from "@/emulator/extensions/extension";
 import { M } from "./instruction";
 
 function div(val1: bigint, val2: bigint): bigint {

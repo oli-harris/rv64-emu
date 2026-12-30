@@ -1,5 +1,5 @@
-import type { DecodedInstruction } from "../decoding";
-import type Hart from "../hart";
+import type { DecodedInstruction } from "@/emulator/decoding";
+import type Hart from "@/emulator/hart";
 
 export interface Extension {
   name: string;

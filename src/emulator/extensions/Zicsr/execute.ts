@@ -1,6 +1,6 @@
 import type { DecodedZicsr } from "./decode";
-import type Hart from "../../hart";
-import { unhandledInstruction } from "../extension";
+import type Hart from "@/emulator/hart";
+import { unhandledInstruction } from "@/emulator/extensions/extension";
 import { Zicsr } from "./instructions";
 
 // Current implementation runs at M-Mode, so no privilege checks are performed.

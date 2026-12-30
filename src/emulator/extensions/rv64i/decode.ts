@@ -1,5 +1,5 @@
-import { OPCode } from "../../constants";
-import { checkBit, decodeAs, func3, func7, imm12, imm12U, opcode } from "../../decoding";
+import { OPCode } from "@/emulator/constants";
+import { checkBit, decodeAs, func3, func7, imm12, imm12U, opcode } from "@/emulator/decoding";
 import { RV64i } from "./instructions";
 
 export function decode(rawInstruction: number) {

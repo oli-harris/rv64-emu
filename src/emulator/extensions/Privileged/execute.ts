@@ -8,9 +8,9 @@ import {
   MSTATUS_MPIE_MASK,
   MSTATUS_MPP,
   MSTATUS_MPP_MASK,
-} from "../../constants";
-import type Hart from "../../hart";
-import { unhandledInstruction } from "../extension";
+} from "@/emulator/constants";
+import type Hart from "@/emulator/hart";
+import { unhandledInstruction } from "@/emulator/extensions/extension";
 import { Privileged } from "./instructions";
 
 export function execute(decodedInstruction: DecodedPrivileged, hart: Hart): void {

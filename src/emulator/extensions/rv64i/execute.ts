@@ -1,8 +1,8 @@
 import type { DecodedRV64i } from "./decode";
-import { instructionMisaligned } from "../../decoding";
-import type Hart from "../../hart";
-import { Cause, Trap } from "../../trap";
-import { unhandledInstruction } from "../extension";
+import { instructionMisaligned } from "@/emulator/decoding";
+import type Hart from "@/emulator/hart";
+import { Cause, Trap } from "@/emulator/trap";
+import { unhandledInstruction } from "@/emulator/extensions/extension";
 import { RV64i } from "./instructions";
 
 const SHAMT_MASK = 0x3fn; // 6 bits for RV64

@@ -1,8 +1,8 @@
-import { OPCode } from "../../../emulator/constants";
-import { opcode, type DecodedInstruction, type Operands } from "../../../emulator/decoding";
-import { nameOfInstruction } from "../../../emulator/extensions/extension";
-import { RV64i } from "../../../emulator/extensions/rv64i/instructions";
-import type Hart from "../../../emulator/hart";
+import { OPCode } from "@/emulator/constants";
+import { opcode, type DecodedInstruction, type Operands } from "@/emulator/decoding";
+import { nameOfInstruction } from "@/emulator/extensions/extension";
+import { RV64i } from "@/emulator/extensions/rv64i/instructions";
+import type Hart from "@/emulator/hart";
 
 // prettier-ignore
 export const ABI = [

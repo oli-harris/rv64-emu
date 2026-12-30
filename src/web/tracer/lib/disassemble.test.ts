@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import Hart from "../../../emulator/hart";
-import Memory from "../../../emulator/memory";
+import Hart from "@/emulator/hart";
+import Memory from "@/emulator/memory";
 import { callDepthChange, disassemble } from "./disassemble";
 
 it("disassembles decoded, illegal, empty and unmapped words", () => {

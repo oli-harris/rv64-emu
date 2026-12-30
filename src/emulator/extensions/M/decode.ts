@@ -1,5 +1,5 @@
-import { OPCode } from "../../constants";
-import { decodeAs, func3, func7, opcode } from "../../decoding";
+import { OPCode } from "@/emulator/constants";
+import { decodeAs, func3, func7, opcode } from "@/emulator/decoding";
 import { M } from "./instruction";
 
 export function decode(rawInstruction: number) {
