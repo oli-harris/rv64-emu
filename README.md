@@ -6,13 +6,12 @@ A RV64 ISA emulator that runs in the browser, built to study how far JavaScript 
 
 ## Milestones
 
-| Stage | Description                                                       | Status      |
-| ----- | ----------------------------------------------------------------- | ----------- |
-| 1     | RV64IM, Zicsr, Zifencei in TypeScript (unprivileged tests)        | In progress |
-| 2     | Port to Rust + WebAssembly with benchmarking suite                | Planned     |
-| 3     | Priviliged archtiecture, A extension, M/S/U modes and Sv39 paging | Planned     |
-| 4     | Implement WASM JIT compliation                                    | Planned     |
-| 5     | Devices, SBI and a Linux kernel with busybox in browser           | Planned     |
+| Stage | Description                                                         | Status      |
+| ----- | ------------------------------------------------------------------- | ----------- |
+| 1     | RV64IM, Zicsr, Zifencei in TypeScript using BigInt, with benchmarks | Complete ✅ |
+| 2     | Replace BigInt with a custom 64-bit integer library                 | Planned     |
+| 3     | A extension, M-mode, devices and a nommu Linux boot                 | Planned     |
+| 4     | Configurable JIT, benchmarked one optimisation at a time            | Planned     |
 
 ## Goals
 
@@ -25,3 +24,9 @@ A RV64 ISA emulator that runs in the browser, built to study how far JavaScript 
 ## Testing
 
 The emulator is validated against the official [RISC-V testing suite](https://github.com/riscv/riscv-tests). Run `pnpm testinst <suite> [environment] [<test_name> ...]` to select individual or multiple tests.
+
+## Benchmarks
+
+Run benchmarks using `pnpm bench`.
+
+Benchmarks are run using playwright on chromium, firefox and webkit.
